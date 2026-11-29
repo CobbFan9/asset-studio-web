@@ -1,23 +1,25 @@
 import type { FormatSize } from './header-info.js'
 import { formatSizes } from './header-info.js'
 import { blockExtractBits } from './extract-bits.js'
-import { bptcTableP2,
-         bptcTableP3, 
-         bptcTableAnchorIndexSecondSubset,
-         bptcTableAnchorIndexSecondSubsetOfThree,
-         bptcTableAnchorIndexThirdSubset } from './bptc-tables.js'
+import {
+    bptcTableP2,
+    bptcTableP3,
+    bptcTableAnchorIndexSecondSubset,
+    bptcTableAnchorIndexSecondSubsetOfThree,
+    bptcTableAnchorIndexThirdSubset
+} from './bptc-tables.js'
 
 const bc7TableAWeight2 = new Uint8Array([
-	0, 21, 43, 64
+    0, 21, 43, 64
 ])
 
 const bc7TableAWeight3 = new Uint8Array([
-	0, 9, 18, 27, 37, 46, 55, 64
+    0, 9, 18, 27, 37, 46, 55, 64
 ])
 
 const bc7TableAWeight4 = new Uint8Array([
-	0, 4, 9, 13, 17, 21, 26, 30,
-	34, 38, 43, 47, 51, 55, 60, 64
+    0, 4, 9, 13, 17, 21, 26, 30,
+    34, 38, 43, 47, 51, 55, 60, 64
 ])
 
 const rgbaPixelSize: number = formatSizes['RGBA'].blockSize
@@ -32,35 +34,34 @@ function extractMode(byte: number): number {
     return -1
 }
 
-function interpolate(e0: number, e1: number, index: number, indexprecision: number): number {
-	if (indexprecision == 2) {
-		return (((64 - bc7TableAWeight2[index]) * e0 + bc7TableAWeight2[index] * e1 + 32) >> 6) & 0xFF
-    }
-	else if (indexprecision == 3) {
-		return (((64 - bc7TableAWeight3[index]) * e0 + bc7TableAWeight3[index] * e1 + 32) >> 6) & 0xFF
-    }
-	else // indexprecision == 4
-    {
-		return (((64 - bc7TableAWeight4[index]) * e0 + bc7TableAWeight4[index] * e1 + 32) >> 6) & 0xFF
-    }
+const weights = [
+    bc7TableAWeight2,
+    bc7TableAWeight3,
+    bc7TableAWeight4
+];
+
+function interpolate(e0: number, e1: number, index: number, weightTable: Uint8Array): number {
+    const weight = weightTable[index];
+
+    return ((64 - weight) * e0 + weight * e1 + 32) >> 6;
 }
 
-const modeHasPartitionBits = new Uint8Array([ 1, 1, 1, 1, 0, 0, 0, 1 ])
-const bc7NS = new Uint8Array([ 3, 2, 3, 2, 1, 1, 1, 2 ])
-const PartitionBits = new Uint8Array([4, 6, 6, 6, 0, 0, 0, 6 ])
-const RotationBits = new Uint8Array([ 0, 0, 0, 0, 2, 2, 0, 0 ])
-const bc7TableAlphaIndexBitcount = new Uint8Array([ 3, 3, 2, 2, 3, 2, 4, 2 ])
-const bc7TableColorIndexBitcount = new Uint8Array([ 3, 3, 2, 2, 2, 2, 4, 2 ])
-const bc7TableComponentsInQWORD0 = new Uint8Array([ 2, -1, 1, 1, 3, 3, 3, 2 ])
-const bc7TableColorPrecision = new Uint8Array([ 4, 6, 5, 7, 5, 7, 7, 5 ])
-const bc7TableColorPrecisionPlusPBit = new Uint8Array([ 5, 7, 5, 8, 5, 7, 8, 6 ])
-const bc7TableAlphaPrecision = new Uint8Array([ 0, 0, 0, 0, 6, 8, 7, 5 ])
-const bc7TableAlphaPrecisionPlusPBit = new Uint8Array([ 0, 0, 0, 0, 6, 8, 8, 6 ])
-const bc7TableModeHasPBits = new Uint8Array([ 1, 1, 0, 1, 0, 0, 1, 1 ])
-const bc7TableInterpalationBits = new Uint8Array([ 3, 3, 2, 2, 2, 2, 4, 2 ])
-const bc7TableInterpalationBits2 = new Uint8Array([ 0, 0, 0, 0, 3, 2, 0, 0 ])
+const modeHasPartitionBits = new Uint8Array([1, 1, 1, 1, 0, 0, 0, 1])
+const bc7NS = new Uint8Array([3, 2, 3, 2, 1, 1, 1, 2])
+const PartitionBits = new Uint8Array([4, 6, 6, 6, 0, 0, 0, 6])
+const RotationBits = new Uint8Array([0, 0, 0, 0, 2, 2, 0, 0])
+const bc7TableAlphaIndexBitcount = new Uint8Array([3, 3, 2, 2, 3, 2, 4, 2])
+const bc7TableColorIndexBitcount = new Uint8Array([3, 3, 2, 2, 2, 2, 4, 2])
+const bc7TableComponentsInQWORD0 = new Uint8Array([2, -1, 1, 1, 3, 3, 3, 2])
+const bc7TableColorPrecision = new Uint8Array([4, 6, 5, 7, 5, 7, 7, 5])
+const bc7TableColorPrecisionPlusPBit = new Uint8Array([5, 7, 5, 8, 5, 7, 8, 6])
+const bc7TableAlphaPrecision = new Uint8Array([0, 0, 0, 0, 6, 8, 7, 5])
+const bc7TableAlphaPrecisionPlusPBit = new Uint8Array([0, 0, 0, 0, 6, 8, 8, 6])
+const bc7TableModeHasPBits = new Uint8Array([1, 1, 0, 1, 0, 0, 1, 1])
+const bc7TableInterpalationBits = new Uint8Array([3, 3, 2, 2, 2, 2, 4, 2])
+const bc7TableInterpalationBits2 = new Uint8Array([0, 0, 0, 0, 3, 2, 0, 0])
 
-function decoodeBlockBC7Mode1(inputBuffer: Uint8Array, size: FormatSize): Uint8Array {
+function decodeBlockBC7Mode1(inputBuffer: Uint8Array, size: FormatSize): Uint8Array {
     const partitionSetID: number = inputBuffer[0] >> 2
     const endpoint = new Uint8Array(12)
     endpoint[0] = inputBuffer[1] & 0x3F // red, subnet 0, endpoint 0
@@ -79,39 +80,39 @@ function decoodeBlockBC7Mode1(inputBuffer: Uint8Array, size: FormatSize): Uint8A
     endpoint[11] = inputBuffer[9] >> 2 // blue, subnet 1, endpoint 1
 
     for (var i = 0; i < 2 * 2; i++) {
-		//component-wise left-shift
-		endpoint[i * 3 + 0] <<= 2;
-		endpoint[i * 3 + 1] <<= 2;
-		endpoint[i * 3 + 2] <<= 2;
+        //component-wise left-shift
+        endpoint[i * 3 + 0] <<= 2;
+        endpoint[i * 3 + 1] <<= 2;
+        endpoint[i * 3 + 2] <<= 2;
     }
 
     const pbitZero: number = (inputBuffer[10] & 0x01) << 1
     const pbitOne: number = inputBuffer[10] & 0x02
 
     // RGB only pbits for mode 1, one for each subset.
-	for (var j = 0; j < 3; j++) {
-		endpoint[0 * 3 + j] |= pbitZero
-		endpoint[1 * 3 + j] |= pbitZero
-		endpoint[2 * 3 + j] |= pbitOne
-		endpoint[3 * 3 + j] |= pbitOne
-	}
+    for (var j = 0; j < 3; j++) {
+        endpoint[0 * 3 + j] |= pbitZero
+        endpoint[1 * 3 + j] |= pbitZero
+        endpoint[2 * 3 + j] |= pbitOne
+        endpoint[3 * 3 + j] |= pbitOne
+    }
 
-	for (var i = 0; i < 2 * 2; i++) {
+    for (var i = 0; i < 2 * 2; i++) {
         // Replicate each component's MSB into the LSB.
-		endpoint[i * 3 + 0] |= endpoint[i * 3 + 0] >> 7
-		endpoint[i * 3 + 1] |= endpoint[i * 3 + 1] >> 7
-		endpoint[i * 3 + 2] |= endpoint[i * 3 + 2] >> 7
-	}
+        endpoint[i * 3 + 0] |= endpoint[i * 3 + 0] >> 7
+        endpoint[i * 3 + 1] |= endpoint[i * 3 + 1] >> 7
+        endpoint[i * 3 + 2] |= endpoint[i * 3 + 2] >> 7
+    }
 
     const subsetIndex = new Uint8Array(16)
-	for (var i = 0; i < 16; i++) {
+    for (var i = 0; i < 16; i++) {
         // subsetIndex[i] is a number from 0 to 1.
-		subsetIndex[i] = bptcTableP2[partitionSetID * 16 + i]
+        subsetIndex[i] = bptcTableP2[partitionSetID * 16 + i]
     }
 
     const anchorIndex = new Uint8Array([0, bptcTableAnchorIndexSecondSubset[partitionSetID]])
-    const colorIndexArray = new Uint32Array([inputBuffer[10] >> 2 | (inputBuffer[11] << 6) | (inputBuffer[12] << 14) | (inputBuffer[13] << 22) | (inputBuffer[14] << 30), 
-                                             inputBuffer[14] | (inputBuffer[15] << 8) ])
+    const colorIndexArray = new Uint32Array([inputBuffer[10] >> 2 | (inputBuffer[11] << 6) | (inputBuffer[12] << 14) | (inputBuffer[13] << 22) | (inputBuffer[14] << 30),
+    inputBuffer[14] | (inputBuffer[15] << 8)])
     var moveBits: number = 0
     var idx: number = 0
 
@@ -142,9 +143,9 @@ function decoodeBlockBC7Mode1(inputBuffer: Uint8Array, size: FormatSize): Uint8A
             endpointEnd[j] = endpoint[(2 * subsetIndex[i] + 1) * 3 + j];
         }
 
-        outputBuffer[i * rgbaPixelSize]  = interpolate(endpointStart[0], endpointEnd[0], colorIndex, 3)
-        outputBuffer[i * rgbaPixelSize + 1] = interpolate(endpointStart[1], endpointEnd[1], colorIndex, 3)
-        outputBuffer[i * rgbaPixelSize + 2] = interpolate(endpointStart[2], endpointEnd[2], colorIndex, 3)
+        outputBuffer[i * rgbaPixelSize] = interpolate(endpointStart[0], endpointEnd[0], colorIndex, bc7TableAWeight3)
+        outputBuffer[i * rgbaPixelSize + 1] = interpolate(endpointStart[1], endpointEnd[1], colorIndex, bc7TableAWeight3)
+        outputBuffer[i * rgbaPixelSize + 2] = interpolate(endpointStart[2], endpointEnd[2], colorIndex, bc7TableAWeight3)
         outputBuffer[i * rgbaPixelSize + 3] = 0xFF
     }
 
@@ -157,13 +158,13 @@ export function decodeBC7Block(inputBuffer: Uint8Array, size: FormatSize): Uint8
     var index: number = mode + 1
 
     if (mode === 1) {
-        return decoodeBlockBC7Mode1(inputBuffer, size)
+        return decodeBlockBC7Mode1(inputBuffer, size)
     }
 
     var nuSubsets: number = 1
     var partitionSetId: number = 0
-    if (modeHasPartitionBits[mode] === 1 ) {
-        
+    if (modeHasPartitionBits[mode] === 1) {
+
         const numOfPartitionBits: number = PartitionBits[mode]
         nuSubsets = bc7NS[mode]
         partitionSetId = blockExtractBits(data, index, numOfPartitionBits)
@@ -173,7 +174,7 @@ export function decodeBC7Block(inputBuffer: Uint8Array, size: FormatSize): Uint8
     const numOfRotationBits: number = RotationBits[mode]
     const rotation: number = blockExtractBits(data, index, numOfRotationBits)
     index += numOfRotationBits
-    
+
     var indexSelectionBit: number = 0
     if (mode === 4) {
         indexSelectionBit = blockExtractBits(data, index, 1)
@@ -182,7 +183,7 @@ export function decodeBC7Block(inputBuffer: Uint8Array, size: FormatSize): Uint8
 
     const alphaIndexBitcount: number = bc7TableAlphaIndexBitcount[mode] - indexSelectionBit
     const colorIndexBitcount: number = bc7TableColorIndexBitcount[mode] + indexSelectionBit
-    
+
     var endpoint = new Uint8Array(24)
 
     // extract endpoints
@@ -217,7 +218,7 @@ export function decodeBC7Block(inputBuffer: Uint8Array, size: FormatSize): Uint8
             }
         }
     }
-    
+
     const alphaPrecision: number = bc7TableAlphaPrecision[mode]
     if (alphaPrecision > 0) {
         for (var j = 0; j < nuSubsets; j++) { // for each subset
@@ -243,7 +244,7 @@ export function decodeBC7Block(inputBuffer: Uint8Array, size: FormatSize): Uint8
             endpoint[i * 4 + 1] |= bit
             endpoint[i * 4 + 2] |= bit
             endpoint[i * 4 + 3] |= bit
-            
+
         }
     }
 
@@ -369,31 +370,34 @@ export function decodeBC7Block(inputBuffer: Uint8Array, size: FormatSize): Uint8
             endpointEnd[j] = endpoint[(2 * subsetIndex[i] + 1) * 4 + j]
         }
 
+        const colorWeights = weights[colorIndexBitcount - 2];
+        const alphaWeights = weights[alphaIndexBitcount - 2];
+
         if (rotation > 0) {
             if (rotation == 1) {
-                outputBuffer[i * rgbaPixelSize]  = interpolate(endpointStart[3], endpointEnd[3], alphaIndex[i], alphaIndexBitcount) 
-                outputBuffer[i * rgbaPixelSize + 1] = interpolate(endpointStart[1], endpointEnd[1], colorIndex[i], colorIndexBitcount)
-                outputBuffer[i * rgbaPixelSize + 2] = interpolate(endpointStart[2], endpointEnd[2], colorIndex[i], colorIndexBitcount)
-                outputBuffer[i * rgbaPixelSize + 3] = interpolate(endpointStart[0], endpointEnd[0], colorIndex[i], colorIndexBitcount)
+                outputBuffer[i * rgbaPixelSize] = interpolate(endpointStart[3], endpointEnd[3], alphaIndex[i], alphaWeights)
+                outputBuffer[i * rgbaPixelSize + 1] = interpolate(endpointStart[1], endpointEnd[1], colorIndex[i], alphaWeights)
+                outputBuffer[i * rgbaPixelSize + 2] = interpolate(endpointStart[2], endpointEnd[2], colorIndex[i], alphaWeights)
+                outputBuffer[i * rgbaPixelSize + 3] = interpolate(endpointStart[0], endpointEnd[0], colorIndex[i], alphaWeights)
             }
             else if (rotation == 2) {
-                outputBuffer[i * rgbaPixelSize]  = interpolate(endpointStart[0], endpointEnd[0], colorIndex[i], colorIndexBitcount)
-                outputBuffer[i * rgbaPixelSize + 1] = interpolate(endpointStart[3], endpointEnd[3], alphaIndex[i], alphaIndexBitcount)
-                outputBuffer[i * rgbaPixelSize + 2] = interpolate(endpointStart[2], endpointEnd[2], colorIndex[i], colorIndexBitcount)
-                outputBuffer[i * rgbaPixelSize + 3] = interpolate(endpointStart[1], endpointEnd[1], colorIndex[i], colorIndexBitcount)
+                outputBuffer[i * rgbaPixelSize] = interpolate(endpointStart[0], endpointEnd[0], colorIndex[i], colorWeights)
+                outputBuffer[i * rgbaPixelSize + 1] = interpolate(endpointStart[3], endpointEnd[3], alphaIndex[i], colorWeights)
+                outputBuffer[i * rgbaPixelSize + 2] = interpolate(endpointStart[2], endpointEnd[2], colorIndex[i], colorWeights)
+                outputBuffer[i * rgbaPixelSize + 3] = interpolate(endpointStart[1], endpointEnd[1], colorIndex[i], colorWeights)
             }
             else {
-                outputBuffer[i * rgbaPixelSize]  = interpolate(endpointStart[0], endpointEnd[0], colorIndex[i], colorIndexBitcount)
-                outputBuffer[i * rgbaPixelSize + 1] = interpolate(endpointStart[1], endpointEnd[1], colorIndex[i], colorIndexBitcount)
-                outputBuffer[i * rgbaPixelSize + 2] = interpolate(endpointStart[3], endpointEnd[3], alphaIndex[i], alphaIndexBitcount)
-                outputBuffer[i * rgbaPixelSize + 3] = interpolate(endpointStart[2], endpointEnd[2], colorIndex[i], colorIndexBitcount)
+                outputBuffer[i * rgbaPixelSize] = interpolate(endpointStart[0], endpointEnd[0], colorIndex[i], colorWeights)
+                outputBuffer[i * rgbaPixelSize + 1] = interpolate(endpointStart[1], endpointEnd[1], colorIndex[i], colorWeights)
+                outputBuffer[i * rgbaPixelSize + 2] = interpolate(endpointStart[3], endpointEnd[3], alphaIndex[i], colorWeights)
+                outputBuffer[i * rgbaPixelSize + 3] = interpolate(endpointStart[2], endpointEnd[2], colorIndex[i], colorWeights)
             }
         }
         else {
-            outputBuffer[i * rgbaPixelSize]  = interpolate(endpointStart[0], endpointEnd[0], colorIndex[i], colorIndexBitcount)
-            outputBuffer[i * rgbaPixelSize + 1] = interpolate(endpointStart[1], endpointEnd[1], colorIndex[i], colorIndexBitcount)
-            outputBuffer[i * rgbaPixelSize + 2] = interpolate(endpointStart[2], endpointEnd[2], colorIndex[i], colorIndexBitcount)
-            outputBuffer[i * rgbaPixelSize + 3] = interpolate(endpointStart[3], endpointEnd[3], alphaIndex[i], alphaIndexBitcount)
+            outputBuffer[i * rgbaPixelSize] = interpolate(endpointStart[0], endpointEnd[0], colorIndex[i], colorWeights)
+            outputBuffer[i * rgbaPixelSize + 1] = interpolate(endpointStart[1], endpointEnd[1], colorIndex[i], colorWeights)
+            outputBuffer[i * rgbaPixelSize + 2] = interpolate(endpointStart[2], endpointEnd[2], colorIndex[i], colorWeights)
+            outputBuffer[i * rgbaPixelSize + 3] = interpolate(endpointStart[3], endpointEnd[3], alphaIndex[i], colorWeights)
         }
     }
 

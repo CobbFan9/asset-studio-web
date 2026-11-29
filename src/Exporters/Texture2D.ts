@@ -39,14 +39,20 @@ export async function ExportTexture2D(m_Texture2D: ExportTexture2DProps): Promis
         return null;
     }
 
-    let outputImage = new Uint8Array(m_Texture2D.m_Width * m_Texture2D.m_Height * 4);
+    let outputImage: Uint8Array;
     let outputImageSuccess = false;
+
+    if (m_Texture2D.m_TextureFormat === TextureFormat.RGBA32) {
+        outputImage = imageBlob;
+        outputImageSuccess = true;
+    } else {
+        outputImage = new Uint8Array(m_Texture2D.m_Width * m_Texture2D.m_Height * 4);
+    }
 
     if (m_Texture2D.m_TextureFormat === TextureFormat.DXT1) {
         outputImageSuccess = ExportDXT1(imageBlob, outputImage, m_Texture2D.m_Width, m_Texture2D.m_Height);
     } else if (m_Texture2D.m_TextureFormat === TextureFormat.RGBA32) {
-        outputImage.set(imageBlob);
-        outputImageSuccess = true;
+        // Do nothing, we handles this already
     } else if (m_Texture2D.m_TextureFormat === TextureFormat.DXT5) {
         outputImageSuccess = ExportDXT5(imageBlob, outputImage, m_Texture2D.m_Width, m_Texture2D.m_Height);
     } else if (m_Texture2D.m_TextureFormat === TextureFormat.BC7) {
@@ -63,18 +69,18 @@ export async function ExportTexture2D(m_Texture2D: ExportTexture2DProps): Promis
 
     const width = m_Texture2D.m_Width;
     const height = m_Texture2D.m_Height;
+
+    const rowSize = width * 4;
     const flipped = new Uint8Array(outputImage.length);
 
     for (let y = 0; y < height; y++) {
-        for (let x = 0; x < width; x++) {
-            const srcIndex = (y * width + x) * 4;
-            const dstIndex = ((height - 1 - y) * width + x) * 4;
+        const srcOffset = y * rowSize;
+        const dstOffset = (height - 1 - y) * rowSize;
 
-            flipped[dstIndex] = outputImage[srcIndex];
-            flipped[dstIndex + 1] = outputImage[srcIndex + 1];
-            flipped[dstIndex + 2] = outputImage[srcIndex + 2];
-            flipped[dstIndex + 3] = outputImage[srcIndex + 3];
-        }
+        flipped.set(
+            outputImage.subarray(srcOffset, srcOffset + rowSize),
+            dstOffset
+        );
     }
 
     const pngData = encode({
@@ -83,48 +89,60 @@ export async function ExportTexture2D(m_Texture2D: ExportTexture2DProps): Promis
         height: m_Texture2D.m_Height,
     }, deflate);
 
-    let binary = "";
-    for (let i = 0; i < pngData.length; i++) {
-        binary += String.fromCharCode(pngData[i]);
-    }
-
-    const base64 = btoa(binary);
+    const base64 = uint8ArrayToBase64(pngData);
 
     return `data:image/png;base64,${base64}`;
 }
 
-function ExportDXT1(input: Uint8Array, outputRef: Uint8Array, width: number, height: number): boolean {
-    try {
-        const view = new DataView(input.buffer, 0, input.length);
-        const decoded = decodeBC1(view, width, height);
-        outputRef.set(decoded);
-    } catch (err) {
-        logger.error(`Failed to decode img: ${err}`);
-
-        return false;
+function uint8ArrayToBase64(data: Uint8Array): string {
+    // Node
+    if (typeof Buffer !== "undefined") {
+        return Buffer.from(
+            data.buffer,
+            data.byteOffset,
+            data.byteLength
+        ).toString("base64");
     }
 
-    return true;
+    // Browser
+    let binary = "";
+    const chunkSize = 0x8000;
+
+    for (let i = 0; i < data.length; i += chunkSize) {
+        binary += String.fromCharCode(
+            ...data.subarray(i, i + chunkSize)
+        );
+    }
+
+    return btoa(binary);
+}
+
+function ExportDXT1(input: Uint8Array, outputRef: Uint8Array, width: number, height: number): boolean {
+    try {
+        const view = new DataView(input.buffer, input.byteOffset, input.byteLength);
+        decodeBC1(view, width, height, outputRef);
+        return true;
+    } catch (err) {
+        logger.error(`Failed to decode img: ${err}`);
+        return false;
+    }
 }
 
 function ExportDXT5(input: Uint8Array, outputRef: Uint8Array, width: number, height: number): boolean {
     try {
-        const view = new DataView(input.buffer, 0, input.length);
-        const decoded = decodeBC3(view, width, height, false);
-        outputRef.set(decoded);
+        const view = new DataView(input.buffer, input.byteOffset, input.byteLength);
+        decodeBC3(view, width, height, false, outputRef);
+        return true;
     } catch (err) {
         logger.error(`Failed to decode img: ${err}`);
 
         return false;
     }
-
-    return true;
 }
 
 function ExportBC7(input: Uint8Array, outputRef: Uint8Array, width: number, height: number): boolean {
     try {
-        const decoded = decodeImage(input, 'BC7', { offset: 0, length: input.length, shape: { width: width, height: height } });
-        outputRef.set(decoded);
+        decodeImage(input, 'BC7', { offset: 0, length: input.length, shape: { width: width, height: height } }, outputRef);
     } catch (err) {
         logger.error(`Failed to decode img: ${err}`);
 
@@ -137,29 +155,25 @@ function ExportBC7(input: Uint8Array, outputRef: Uint8Array, width: number, heig
 function ExportRGB24(input: Uint8Array, outputRef: Uint8Array, width: number, height: number): boolean {
     const pixelCount = width * height;
 
-    const src = new Uint8Array(input);
-    const rgba = new Uint8Array(pixelCount * 4);
+    for (let i = 0, j = 0; i < pixelCount; i++, j += 4) {
+        const src = i * 3;
 
-    for (let i = 0, j = 0; i < pixelCount * 3; i += 3, j += 4) {
-        rgba[j] = src[i];
-        rgba[j + 1] = src[i + 1];
-        rgba[j + 2] = src[i + 2];
-        rgba[j + 3] = 255;
+        outputRef[j] = input[src];
+        outputRef[j + 1] = input[src + 1];
+        outputRef[j + 2] = input[src + 2];
+        outputRef[j + 3] = 255;
     }
-
-    outputRef.set(rgba);
 
     return true;
 }
 
 /*
-    BC1 and BC3 decoding from https://github.com/kchapelier/decode-dxt
+    BC1 and BC3 decoding from https://github.com/kchapelier/decode-dxt (modified)
 */
 
-function decodeBC1(imageData: DataView, width: number, height: number): Uint8Array {
-    var rgba = new Uint8Array(width * height * 4),
-        height_4 = (height / 4) | 0,
-        width_4 = (width / 4) | 0,
+function decodeBC1(imageData: DataView, width: number, height: number, rgba: Uint8Array): Uint8Array {
+    var height_4 = Math.ceil(height / 4),
+        width_4 = Math.ceil(width / 4),
         offset = 0,
         colorValues,
         colorIndices,
@@ -195,56 +209,63 @@ function decodeBC1(imageData: DataView, width: number, height: number): Uint8Arr
     return rgba;
 }
 
-function interpolateColorValues(firstVal: number, secondVal: number, isDxt1: boolean) {
-    var firstColor = convert565ByteToRgb(firstVal),
-        secondColor = convert565ByteToRgb(secondVal),
-        colorValues = ([] as number[]).concat(firstColor, 255, secondColor, 255);
+function interpolateColorValues(
+    firstVal: number,
+    secondVal: number,
+    isDxt1: boolean
+): number[] {
+    const r0 = Math.round(((firstVal >>> 11) & 31) * (255 / 31));
+    const g0 = Math.round(((firstVal >>> 5) & 63) * (255 / 63));
+    const b0 = Math.round((firstVal & 31) * (255 / 31));
+
+    const r1 = Math.round(((secondVal >>> 11) & 31) * (255 / 31));
+    const g1 = Math.round(((secondVal >>> 5) & 63) * (255 / 63));
+    const b1 = Math.round((secondVal & 31) * (255 / 31));
+
+    const colorValues = new Array<number>(16);
+
+    colorValues[0] = r0;
+    colorValues[1] = g0;
+    colorValues[2] = b0;
+    colorValues[3] = 255;
+
+    colorValues[4] = r1;
+    colorValues[5] = g1;
+    colorValues[6] = b1;
+    colorValues[7] = 255;
 
     if (isDxt1 && firstVal <= secondVal) {
-        colorValues.push(
-            Math.round((firstColor[0] + secondColor[0]) / 2),
-            Math.round((firstColor[1] + secondColor[1]) / 2),
-            Math.round((firstColor[2] + secondColor[2]) / 2),
-            255,
+        colorValues[8] = Math.round((r0 + r1) / 2);
+        colorValues[9] = Math.round((g0 + g1) / 2);
+        colorValues[10] = Math.round((b0 + b1) / 2);
+        colorValues[11] = 255;
 
-            0,
-            0,
-            0,
-            0
-        );
+        colorValues[12] = 0;
+        colorValues[13] = 0;
+        colorValues[14] = 0;
+        colorValues[15] = 0;
     } else {
-        colorValues.push(
-            Math.round(lerp(firstColor[0], secondColor[0], 1 / 3)),
-            Math.round(lerp(firstColor[1], secondColor[1], 1 / 3)),
-            Math.round(lerp(firstColor[2], secondColor[2], 1 / 3)),
-            255,
+        colorValues[8] = Math.round((r0 * 2 + r1) / 3);
+        colorValues[9] = Math.round((g0 * 2 + g1) / 3);
+        colorValues[10] = Math.round((b0 * 2 + b1) / 3);
+        colorValues[11] = 255;
 
-            Math.round(lerp(firstColor[0], secondColor[0], 2 / 3)),
-            Math.round(lerp(firstColor[1], secondColor[1], 2 / 3)),
-            Math.round(lerp(firstColor[2], secondColor[2], 2 / 3)),
-            255
-        );
+        colorValues[12] = Math.round((r0 + r1 * 2) / 3);
+        colorValues[13] = Math.round((g0 + g1 * 2) / 3);
+        colorValues[14] = Math.round((b0 + b1 * 2) / 3);
+        colorValues[15] = 255;
     }
 
     return colorValues;
-};
-
-function convert565ByteToRgb(byte: number) {
-    return [
-        Math.round(((byte >>> 11) & 31) * (255 / 31)),
-        Math.round(((byte >>> 5) & 63) * (255 / 63)),
-        Math.round((byte & 31) * (255 / 31))
-    ];
-};
+}
 
 function lerp(v1: number, v2: number, r: number) {
     return v1 * (1 - r) + v2 * r;
 };
 
-function decodeBC3(imageData: DataView, width: number, height: number, premultiplied: boolean) {
-    var rgba = new Uint8Array(width * height * 4),
-        height_4 = (height / 4) | 0,
-        width_4 = (width / 4) | 0,
+function decodeBC3(imageData: DataView, width: number, height: number, premultiplied: boolean, rgba: Uint8Array) {
+    var height_4 = Math.ceil(height / 4),
+        width_4 = Math.ceil(width / 4),
         offset = 0,
         alphaValues,
         alphaIndices,

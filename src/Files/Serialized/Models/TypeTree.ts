@@ -7,6 +7,8 @@ export class TypeTree {
     public m_Nodes: TypeTreeNode[] = [];
     public m_StringBuffer = new Uint8Array();
 
+    private static textDecoder = new TextDecoder();
+
     public BlobRead(reader: FileReader, m_Version: SerializedFileFormatVersion) {
         const nodeCount = reader.ReadInt32();
         const stringBufferSize = reader.ReadInt32();
@@ -33,7 +35,7 @@ export class TypeTree {
 
         for (let i = 0; i < nodeCount; i++) {
             this.m_Nodes[i].m_Type = this.ReadString(this.m_StringBuffer, this.m_Nodes[i].m_TypeStrOffset);
-            this.m_Nodes[i].m_Name = this.ReadString(this.m_StringBuffer, this.m_Nodes[i].m_TypeStrOffset);
+            this.m_Nodes[i].m_Name = this.ReadString(this.m_StringBuffer, this.m_Nodes[i].m_NameStrOffset);
         }
     }
 
@@ -54,11 +56,12 @@ export class TypeTree {
 
     private ReadNullTerminatedString(bytes: Uint8Array, offset: number): string {
         const start = offset;
-        while (bytes[offset] !== 0) {
+
+        while (offset < bytes.length && bytes[offset] !== 0) {
             offset++;
         }
 
-        return new TextDecoder().decode(bytes.slice(start, offset));
+        return TypeTree.textDecoder.decode(bytes.subarray(start, offset));
     }
 
     public ReadTypeTree(reader: FileReader, m_Version: SerializedFileFormatVersion, level: number = 0) {
