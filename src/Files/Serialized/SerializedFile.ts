@@ -34,6 +34,8 @@ export class SerializedFile {
     public ObjectMap = new Map<BigInt, UnityObject>()
     public ObjectList: UnityObject[] = [];
 
+    private m_TypesByClassID = new Map<number, SerializedType>();
+
     constructor(reader: FileReader, assetsManager: AssetsManager) {
         this.reader = reader
         this.assetsManager = assetsManager;
@@ -88,8 +90,12 @@ export class SerializedFile {
 
     private ReadTypes() {
         const count = this.reader.ReadInt32();
+
         for (let i = 0; i < count; i++) {
-            this.m_Types.push(this.ReadSerializedType(false));
+            const type = this.ReadSerializedType(false);
+
+            this.m_Types.push(type);
+            this.m_TypesByClassID.set(type.classID, type);
         }
     }
 
@@ -170,7 +176,7 @@ export class SerializedFile {
             if (this.header.m_Version < SerializedFileFormatVersion.RefactoredClassId) {
                 objectInfo.classID = this.reader.ReadUint16();
 
-                const serializedType = this.m_Types.find(x => x.classID === objectInfo.typeID);
+                const serializedType = this.m_TypesByClassID.get(objectInfo.typeID);
                 if (serializedType === undefined) {
                     logger.error(`Failed to load object serializedType! ClassID: ${objectInfo.classID} TypeID: ${objectInfo.typeID}`);
                     continue;
@@ -221,7 +227,7 @@ export class SerializedFile {
     private ReadExternals() {
         const externalCount = this.reader.ReadInt32();
         for (var i = 0; i < externalCount; i++) {
-            var m_External =  new FileIdentifier();
+            var m_External = new FileIdentifier();
             if (this.header.m_Version >= SerializedFileFormatVersion.Unknown_6) {
                 this.reader.ReadStringToNull();
             }
