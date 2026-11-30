@@ -7,6 +7,9 @@ let assetsManager: AssetsManagerWeb | null = null
 const log = logger.child("test-site")
 
 async function main() {
+    const loadTimeElement = document.getElementById("loadTime");
+    if(!loadTimeElement) throw new Error("Failed to get loadTime");
+
     let resp = await fetch(`https://swgoh-assets.lego-fan9.workers.dev/assets?version=${ASSET_VERSION}&item=${ASSET_NAME}`);
     if (!resp.ok) {
         log.error(`HTTP error! status: ${resp.status}`);
@@ -16,6 +19,17 @@ async function main() {
     const buffer = await resp.arrayBuffer();
 
     assetsManager = new AssetsManagerWeb();
+
+    loadTimeElement.textContent = "cache ready";
+
+    await new Promise(resolve => {
+        document.getElementById("waitToStart")?.addEventListener("click", resolve, { once: true });
+    });
+
+    loadTimeElement.textContent = "running..."
+
+    const startTime = performance.now();
+
     await assetsManager.LoadFile(buffer, ASSET_NAME);
 
     log.trace(assetsManager);
@@ -30,6 +44,11 @@ async function main() {
             populateImages([img]);
         }
     }
+
+    const endTime = performance.now();
+    const elapsedTime = (endTime - startTime) / 1000;
+
+    loadTimeElement.textContent = `Loading completed in ${elapsedTime.toFixed(2)} seconds!`;
 }
 
 function populateImages(images: string[]) {

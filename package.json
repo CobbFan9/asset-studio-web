@@ -33,8 +33,9 @@
     "check": "tsc --noEmit",
     "build": "tsup",
     "release": "semantic-release",
-    "dev:test-site": "pnpm --filter test-site dev",
-    "dev:node-test": "pnpm --filter node-test dev"
+    "dev": "pnpm build --watch",
+    "dev:test-site": "concurrently \"pnpm dev\" \"pnpm --filter test-site dev\"",
+    "dev:node-test": "concurrently \"pnpm dev\" \"pnpm --filter node-test dev\""
   },
   "publishConfig": {
     "access": "public",
@@ -48,6 +49,7 @@
     "@semantic-release/npm": "^13.2.0",
     "@semantic-release/release-notes-generator": "^14.1.1",
     "@types/node": "^26.6.6",
+    "concurrently": "^10.0.7",
     "semantic-release": "^25.0.9",
     "tsup": "^8.5.1",
     "typescript": "^6.0.3"
