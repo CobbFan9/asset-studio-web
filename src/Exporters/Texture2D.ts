@@ -113,7 +113,17 @@ async function rgbaToDataURLWeb(data: Uint8Array, width: number, height: number)
 
     const blob = await canvas.convertToBlob({ type: "image/png" });
 
-    return URL.createObjectURL(blob);
+    const buffer = await blob.arrayBuffer();
+    const bytes = new Uint8Array(buffer);
+
+    let binary = "";
+    for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+    }
+
+    const base64 = btoa(binary);
+
+    return `data:image/png;base64,${base64}`;
 }
 
 async function rgbaToDataURLNode(data: Uint8Array, width: number, height: number): Promise<string> {
