@@ -7,9 +7,6 @@ import { decodeImage } from "./ImageDecoders/decode.js";
 
 import { logger } from "../global.js";
 
-import { encode } from "png-tools";
-import { deflate } from "pako";
-
 export interface ExportTexture2DProps {
     m_Name: string;
     m_Width: number;
@@ -77,20 +74,56 @@ export async function ExportTexture2D(m_Texture2D: ExportTexture2DProps): Promis
         }
     }
 
-    const pngData = encode({
-        data: flipped,
-        width: m_Texture2D.m_Width,
-        height: m_Texture2D.m_Height,
-    }, deflate);
+    const pngData = await rgbaToDataURL(
+        flipped,
+        m_Texture2D.m_Width,
+        m_Texture2D.m_Height,
+    );
 
-    let binary = "";
-    for (let i = 0; i < pngData.length; i++) {
-        binary += String.fromCharCode(pngData[i]);
+    return pngData;
+}
+
+async function rgbaToDataURL(data: Uint8Array, width: number, height: number): Promise<string> {
+    if (typeof OffscreenCanvas !== "undefined" && typeof ImageData !== "undefined") {
+        return await rgbaToDataURLWeb(data, width, height);
+    } else if (typeof process !== "undefined" && process.versions?.node) {
+        return await rgbaToDataURLNode(data, width, height);
+    } else {
+        throw new Error("Not running in supported environment");
     }
+}
 
-    const base64 = btoa(binary);
+async function rgbaToDataURLWeb(data: Uint8Array, width: number, height: number): Promise<string> {
+    const canvas = new OffscreenCanvas(width, height);
+    const ctx = canvas.getContext("2d")!;
 
-    return `data:image/png;base64,${base64}`;
+    const imageData = new ImageData(
+        new Uint8ClampedArray(data.buffer, data.byteOffset, data.byteLength) as ImageDataArray,
+        width,
+        height
+    );
+
+    ctx.putImageData(imageData, 0, 0);
+
+    const blob = await canvas.convertToBlob({ type: "image/png" });
+
+    return URL.createObjectURL(blob);
+}
+
+async function rgbaToDataURLNode(data: Uint8Array, width: number, height: number): Promise<string> {
+    const { default: sharp } = await import("sharp");
+
+    const png = await sharp(data, {
+        raw: {
+            width,
+            height,
+            channels: 4
+        }
+    })
+        .png()
+        .toBuffer();
+
+    return `data:image/png;base64,${png.toString("base64")}`;
 }
 
 function ExportDXT1(input: Uint8Array, outputRef: Uint8Array, width: number, height: number): boolean {
