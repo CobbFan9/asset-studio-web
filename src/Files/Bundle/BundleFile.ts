@@ -40,9 +40,9 @@ export class BundleFile {
 
                 if (this.IsUncompressedBundle() && !this.IsDataAfterBundle && !isMultiBundle) {
                     this.ReadFiles(reader.buffer, reader.offset);
+                } else {
+                    this.ReadFiles(this.ReadBlocks(reader));
                 }
-
-                this.ReadFiles(this.ReadBlocks(reader));
 
                 break;
             default:
@@ -66,7 +66,7 @@ export class BundleFile {
             throw new Error("BlockInfo is wrong. Encryption?");
         }
 
-        let blocksInfoBytes = new Uint8Array();
+        let blocksInfoBytes: Uint8Array | undefined = undefined;
 
         if ((this.m_Header.flags & ArchiveFlags.BlocksInfoAtTheEnd) != 0) {
             const pos = reader.offset;
@@ -77,6 +77,10 @@ export class BundleFile {
             reader.offset = pos;
         } else {
             blocksInfoBytes = new Uint8Array(reader.ReadBytes(Number(this.m_Header.compressedBlocksInfoSize)));
+        }
+
+        if (blocksInfoBytes === undefined) {
+            throw new Error("BlocksInfoBytes somehow undefined... odd");
         }
 
         let numWrite = 0;
@@ -140,47 +144,43 @@ export class BundleFile {
     }
 
     private ReadBlocks(reader: FileReader): ArrayBuffer {
-        let chunks: Uint8Array[] = []
+        const blocksUncompressedSize = this.m_BlocksInfo.reduce(
+            (sum, block) => sum + block.uncompressedSize,
+            0
+        );
 
-        for (let i = 0; i < this.m_BlocksInfo.length; i++) {
-            const blockInfo = this.m_BlocksInfo[i];
+        const blockStream = new Uint8Array(blocksUncompressedSize);
 
+        let offset = 0;
+
+        for (const blockInfo of this.m_BlocksInfo) {
             const compressionType = (blockInfo.flags & StorageBlockFlags.CompressionTypeMask) as CompressionType;
-            let numWrite = 0;
+
+            const compressedSize = blockInfo.compressedSize;
+            const uncompressedSize = blockInfo.uncompressedSize;
+
+            const compressedBuffer = reader.ReadBytes(compressedSize);
+
+            const output = blockStream.subarray(offset, offset + uncompressedSize);
+
             switch (compressionType) {
                 case CompressionType.None:
-                    chunks.push(reader.ReadBytes(blockInfo.compressedSize));
-                    numWrite += blockInfo.compressedSize;
-
+                    output.set(compressedBuffer);
                     break;
                 case CompressionType.Lzma:
                 case CompressionType.Lz4:
                 case CompressionType.Lz4HC:
-                    let compressedBuff = new Uint8Array(blockInfo.compressedSize);
-                    let uncompressedBuff = new Uint8Array(blockInfo.uncompressedSize);
-
-                    reader.ReadBytes(blockInfo.compressedSize, compressedBuff);
-
-                    numWrite = Decompress(compressedBuff, uncompressedBuff, compressionType, blockInfo.uncompressedSize);
-
-                    if (numWrite !== blockInfo.uncompressedSize) {
-                        logger.error(`Decompression error. Expected ${blockInfo.uncompressedSize} got ${numWrite}`);
+                    const numWrite = Decompress(compressedBuffer, output, compressionType, uncompressedSize);
+                    if (numWrite !== uncompressedSize) {
+                        throw new Error(`Decompression error. Expected ${uncompressedSize}, got ${numWrite}`);
                     }
 
-                    chunks.push(uncompressedBuff);
-                    
                     break;
                 default:
                     logger.warn(`Cannot decompress block type: ${compressionType}`);
             }
-        }
 
-        const blocksUncompressedSize = this.m_BlocksInfo.reduce((sum, x) => sum + x.uncompressedSize, 0);
-        let blockStream = new Uint8Array(blocksUncompressedSize)
-        let offset = 0;
-        for (const chunk of chunks) {
-            blockStream.set(chunk, offset);
-            offset += chunk.length;
+            offset += uncompressedSize;
         }
 
         return blockStream.buffer;
@@ -189,7 +189,7 @@ export class BundleFile {
     private ReadFiles(buffer: ArrayBuffer, blocksOffset: number = 0) {
         for (const node of this.m_DirectoryInfo) {
             const fileName = path.basename(node.path)
-            
+
             const start = Number(node.offset) + blocksOffset;
             const fileBuffer = buffer.slice(start, start + Number(node.size));
             const stream = new EndianBinaryReader(fileBuffer);
