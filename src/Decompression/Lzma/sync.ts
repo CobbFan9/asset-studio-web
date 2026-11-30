@@ -5,38 +5,9 @@
  * For large data, consider using the async API instead.
  */
 
-// @ts-nocheck
-
 import {
-  compress as compressCore,
   decompress as decompressCore,
 } from './lzma_main.js'
-import type { CompressMode } from './types.js'
-
-/**
- * Compress data synchronously using LZMA algorithm
- *
- * @param input - Data to compress (string, Uint8Array, or ArrayBuffer)
- * @param mode - Compression level from 1 (fastest) to 9 (best compression). Default is 9.
- * @returns Compressed data as Uint8Array
- *
- * @example
- * ```ts
- * import { compressSync } from 'lzma-web/sync'
- * const compressed = compressSync('Hello, World!', 1)
- * ```
- */
-export function compressSync(
-  input: string | Uint8Array | ArrayBuffer,
-  mode: CompressMode = 9,
-): Uint8Array {
-  // Call without callbacks to get synchronous behavior
-  const result = compressCore(input, mode)
-  if (!(result instanceof Uint8Array)) {
-    throw new Error('Compression failed: unexpected result type')
-  }
-  return result
-}
 
 /**
  * Decompress LZMA-compressed data synchronously

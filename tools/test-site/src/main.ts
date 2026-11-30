@@ -1,4 +1,4 @@
-import { AssetsManagerWeb, Texture2D, logger } from "@cobbfan9/asset-studio-web";
+import { AssetsManagerRaw as AssetsManagerWeb, Texture2D, logger } from "@cobbfan9/asset-studio-web";
 
 const ASSET_NAME = "shared_uicontainer";
 const ASSET_VERSION = "1100059"

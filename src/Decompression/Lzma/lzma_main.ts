@@ -12,27 +12,21 @@
 /// do    (decompression only)
 /** xe */
 
-// @ts-nocheck
-
 // Type definitions
 type LongLit = [number, number]
-type CompressMode = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9
 type OnFinishCallback = (
   result: Uint8Array | string | null,
   error: Error | null,
 ) => void
 type OnProgressCallback = (percent: number) => void
 
-const action_compress = 1
 const action_decompress = 2
 const action_progress = 3
 
 const wait = setTimeout
 const __4294967296 = 4294967296
 const N1_longLit: LongLit = [4294967295, -__4294967296]
-/** cs */
-const MIN_VALUE: LongLit = [0, -9223372036854775808]
-/** ce */
+
 const P0_longLit: LongLit = [0, 0]
 const P1_longLit: LongLit = [1, 0]
 
@@ -63,15 +57,7 @@ class LongInt {
     return LongInt.create(a[0] + b[0], a[1] + b[1])
   }
 
-  /** cs */
-  static and(a: LongLit, b: LongLit): LongLit {
-    return LongInt.makeFromBits(
-      ~~Math.max(Math.min(a[1] / __4294967296, 2147483647), -2147483648) &
-        ~~Math.max(Math.min(b[1] / __4294967296, 2147483647), -2147483648),
-      LongInt.lowBits(a) & LongInt.lowBits(b),
-    )
-  }
-  /** ce */
+  
 
   static compare(a: LongLit, b: LongLit): number {
     if (a[0] == b[0] && a[1] == b[1]) {
@@ -116,11 +102,7 @@ class LongInt {
     return [valueLow, valueHigh]
   }
 
-  /** cs */
-  static eq(a: LongLit, b: LongLit): boolean {
-    return a[0] == b[0] && a[1] == b[1]
-  }
-  /** ce */
+  
 
   static fromInt(value: number): LongLit {
     if (value >= 0) {
@@ -138,62 +120,7 @@ class LongInt {
     }
   }
 
-  /** cs */
-  static makeFromBits(highBits: number, lowBits: number): LongLit {
-    const high = highBits * __4294967296
-    let low = lowBits
-    if (lowBits < 0) {
-      low += __4294967296
-    }
-    return [low, high]
-  }
-
-  private static pwrAsDouble(n: number): number {
-    if (n <= 30) {
-      return 1 << n
-    } else {
-      return LongInt.pwrAsDouble(30) * LongInt.pwrAsDouble(n - 30)
-    }
-  }
-
-  static shl(a: LongLit, n: number): LongLit {
-    n &= 63
-    if (LongInt.eq(a, MIN_VALUE)) {
-      if (!n) {
-        return a
-      }
-      return P0_longLit
-    }
-    if (a[1] < 0) {
-      throw new Error('Neg')
-    }
-    const twoToN = LongInt.pwrAsDouble(n)
-    let newHigh = (a[1] * twoToN) % 1.8446744073709552e19
-    let newLow = a[0] * twoToN
-    const diff = newLow - (newLow % __4294967296)
-    newHigh += diff
-    newLow -= diff
-    if (newHigh >= 9223372036854775807) {
-      newHigh -= 1.8446744073709552e19
-    }
-    return [newLow, newHigh]
-  }
-
-  static shr(a: LongLit, n: number): LongLit {
-    n &= 63
-    const shiftFact = LongInt.pwrAsDouble(n)
-    return LongInt.create(Math.floor(a[0] / shiftFact), a[1] / shiftFact)
-  }
-
-  static shru(a: LongLit, n: number): LongLit {
-    n &= 63
-    let sr = LongInt.shr(a, n)
-    if (a[1] < 0) {
-      sr = LongInt.add(sr, LongInt.shl([2, 0], 63 - n))
-    }
-    return sr
-  }
-  /** ce */
+  
 
   static sub(a: LongLit, b: LongLit): LongLit {
     return LongInt.create(a[0] - b[0], a[1] - b[1])
@@ -208,38 +135,16 @@ class LongInt {
 function add(a: LongLit, b: LongLit): LongLit {
   return LongInt.add(a, b)
 }
-/** cs */
-function and(a: LongLit, b: LongLit): LongLit {
-  return LongInt.and(a, b)
-}
-/** ce */
+
 function compare(a: LongLit, b: LongLit): number {
   return LongInt.compare(a, b)
 }
-/** cs */
-function eq(a: LongLit, b: LongLit): boolean {
-  return LongInt.eq(a, b)
-}
-/** ce */
+
 function fromInt(value: number): LongLit {
   return LongInt.fromInt(value)
 }
 function lowBits_0(a: LongLit): number {
   return LongInt.lowBits(a)
-}
-/** cs */
-function shl(a: LongLit, n: number): LongLit {
-  return LongInt.shl(a, n)
-}
-function shr(a: LongLit, n: number): LongLit {
-  return LongInt.shr(a, n)
-}
-function shru(a: LongLit, n: number): LongLit {
-  return LongInt.shru(a, n)
-}
-/** ce */
-function sub(a: LongLit, b: LongLit): LongLit {
-  return LongInt.sub(a, b)
 }
 function toDouble(a: LongLit): number {
   return LongInt.toDouble(a)
@@ -312,22 +217,9 @@ function $ByteArrayInputStream(this$static: any, buf: any[]): any {
   return this$static
 }
 
-function $read(this$static: any): number {
+function $read(this$static: any,): number {
   if (this$static.pos >= this$static.count) return -1
   return this$static.buf[this$static.pos++] & 255
-}
-
-function $read_0(
-  this$static: any,
-  buf: any[],
-  off: number,
-  len: number,
-): number {
-  if (this$static.pos >= this$static.count) return -1
-  len = Math.min(len, this$static.count - this$static.pos)
-  arraycopy(this$static.buf, this$static.pos, buf, off, len)
-  this$static.pos += len
-  return len
 }
 
 function $ByteArrayOutputStream(): ByteArrayOutputStream {
@@ -336,10 +228,6 @@ function $ByteArrayOutputStream(): ByteArrayOutputStream {
 
 function $toByteArray(this$static: ByteArrayOutputStream): Uint8Array {
   return this$static.toByteArray()
-}
-
-function $write(this$static: ByteArrayOutputStream, b: number): void {
-  this$static.writeByte(b)
 }
 
 function $write_0(
@@ -351,19 +239,7 @@ function $write_0(
   this$static.writeBytes(buf, off, len)
 }
 
-/** cs */
-function $getChars(
-  this$static: string,
-  srcBegin: number,
-  srcEnd: number,
-  dst: any[],
-  dstBegin: number,
-): void {
-  for (let srcIdx = srcBegin; srcIdx < srcEnd; ++srcIdx) {
-    dst[dstBegin++] = this$static.charCodeAt(srcIdx)
-  }
-}
-/** ce */
+
 
 function arraycopy(
   src: any[],
@@ -377,65 +253,10 @@ function arraycopy(
   }
 }
 
-/** cs */
-function $configure(this$static, encoder) {
-  $SetDictionarySize_0(encoder, 1 << this$static.s)
-  encoder._numFastBytes = this$static.f
-  $SetMatchFinder(encoder, this$static.m)
 
-  /// lc is always 3
-  /// lp is always 0
-  /// pb is always 2
-  encoder._numLiteralPosStateBits = 0
-  encoder._numLiteralContextBits = 3
-  encoder._posStateBits = 2
-  ///this$static._posStateMask = (1 << pb) - 1;
-  encoder._posStateMask = 3
-}
-
-function $init(this$static, input, output, length_0, mode) {
-  var encoder, i
-  if (compare(length_0, N1_longLit) < 0)
-    throw new Error('invalid length ' + length_0)
-  this$static.length_0 = length_0
-  encoder = $Encoder({})
-  $configure(mode, encoder)
-  //encoder._writeEndMark = typeof LZMA.disableEndMark == "undefined";
-  $WriteCoderProperties(encoder, output)
-  for (i = 0; i < 64; i += 8) $write(output, lowBits_0(shr(length_0, i)) & 255)
-  this$static.chunker =
-    ((encoder._needReleaseMFStream = 0),
-    ((encoder._inStream = input),
-    (encoder._finished = 0),
-    $Create_2(encoder),
-    (encoder._rangeEncoder.Stream = output),
-    $Init_4(encoder),
-    $FillDistancesPrices(encoder),
-    $FillAlignPrices(encoder),
-    (encoder._lenEncoder._tableSize = encoder._numFastBytes + 1 - 2),
-    $UpdateTables(encoder._lenEncoder, 1 << encoder._posStateBits),
-    (encoder._repMatchLenEncoder._tableSize = encoder._numFastBytes + 1 - 2),
-    $UpdateTables(encoder._repMatchLenEncoder, 1 << encoder._posStateBits),
-    (encoder.nowPos64 = P0_longLit),
-    undefined),
-    $Chunker_0({}, encoder))
-}
-
-function $LZMAByteArrayCompressor(this$static, data, mode) {
-  this$static.output = $ByteArrayOutputStream()
-  $init(
-    this$static,
-    $ByteArrayInputStream({}, data),
-    this$static.output,
-    fromInt(data.length),
-    mode,
-  )
-  return this$static
-}
-/** ce */
 
 /** ds */
-function $init_0(this$static, input, output) {
+function $init_0(this$static: any, input: any, output: any) {
   var decoder,
     hex_length = '',
     i,
@@ -484,531 +305,15 @@ function $init_0(this$static, input, output) {
   )
 }
 
-function $LZMAByteArrayDecompressor(this$static, data) {
+function $LZMAByteArrayDecompressor(this$static: any, data: any[] | Uint8Array<ArrayBufferLike>) {
   this$static.output = $ByteArrayOutputStream()
-  $init_0(this$static, $ByteArrayInputStream({}, data), this$static.output)
+  $init_0(this$static, $ByteArrayInputStream({}, data as any[]), this$static.output)
   return this$static
 }
 /** de */
-/** cs */
-function $Create_4(this$static, keepSizeBefore, keepSizeAfter, keepSizeReserv) {
-  var blockSize
-  this$static._keepSizeBefore = keepSizeBefore
-  this$static._keepSizeAfter = keepSizeAfter
-  blockSize = keepSizeBefore + keepSizeAfter + keepSizeReserv
-  if (this$static._bufferBase == null || this$static._blockSize != blockSize) {
-    this$static._bufferBase = null
-    this$static._blockSize = blockSize
-    this$static._bufferBase = initDim(this$static._blockSize)
-  }
-  this$static._pointerToLastSafePosition =
-    this$static._blockSize - keepSizeAfter
-}
 
-function $GetIndexByte(this$static, index) {
-  return this$static._bufferBase[
-    this$static._bufferOffset + this$static._pos + index
-  ]
-}
-
-function $GetMatchLen(this$static, index, distance, limit) {
-  var i, pby
-  if (this$static._streamEndWasReached) {
-    if (this$static._pos + index + limit > this$static._streamPos) {
-      limit = this$static._streamPos - (this$static._pos + index)
-    }
-  }
-  ++distance
-  pby = this$static._bufferOffset + this$static._pos + index
-  for (
-    i = 0;
-    i < limit &&
-    this$static._bufferBase[pby + i] ==
-      this$static._bufferBase[pby + i - distance];
-    ++i
-  ) {
-    //
-  }
-  return i
-}
-
-function $GetNumAvailableBytes(this$static) {
-  return this$static._streamPos - this$static._pos
-}
-
-function $MoveBlock(this$static) {
-  var i, numBytes, offset
-  offset =
-    this$static._bufferOffset + this$static._pos - this$static._keepSizeBefore
-  if (offset > 0) {
-    --offset
-  }
-  numBytes = this$static._bufferOffset + this$static._streamPos - offset
-  for (i = 0; i < numBytes; ++i) {
-    this$static._bufferBase[i] = this$static._bufferBase[offset + i]
-  }
-  this$static._bufferOffset -= offset
-}
-
-function $MovePos_1(this$static) {
-  var pointerToPostion
-  this$static._pos += 1
-  if (this$static._pos > this$static._posLimit) {
-    pointerToPostion = this$static._bufferOffset + this$static._pos
-    if (pointerToPostion > this$static._pointerToLastSafePosition) {
-      $MoveBlock(this$static)
-    }
-    $ReadBlock(this$static)
-  }
-}
-
-function $ReadBlock(this$static) {
-  var numReadBytes, pointerToPostion, size
-  if (this$static._streamEndWasReached) return
-
-  while (true) {
-    size =
-      -this$static._bufferOffset +
-      this$static._blockSize -
-      this$static._streamPos
-    if (!size) return
-    numReadBytes = $read_0(
-      this$static._stream,
-      this$static._bufferBase,
-      this$static._bufferOffset + this$static._streamPos,
-      size,
-    )
-    if (numReadBytes == -1) {
-      this$static._posLimit = this$static._streamPos
-      pointerToPostion = this$static._bufferOffset + this$static._posLimit
-      if (pointerToPostion > this$static._pointerToLastSafePosition) {
-        this$static._posLimit =
-          this$static._pointerToLastSafePosition - this$static._bufferOffset
-      }
-      this$static._streamEndWasReached = 1
-      return
-    }
-    this$static._streamPos += numReadBytes
-    if (
-      this$static._streamPos >=
-      this$static._pos + this$static._keepSizeAfter
-    ) {
-      this$static._posLimit =
-        this$static._streamPos - this$static._keepSizeAfter
-    }
-  }
-}
-
-function $ReduceOffsets(this$static, subValue) {
-  this$static._bufferOffset += subValue
-  this$static._posLimit -= subValue
-  this$static._pos -= subValue
-  this$static._streamPos -= subValue
-}
-
-/**
- * CRC32 lookup table for hash calculations
- */
-class CrcTableClass {
-  static readonly table: number[] = (() => {
-    const table: number[] = []
-    for (let i = 0; i < 256; ++i) {
-      let r = i
-      for (let j = 0; j < 8; ++j) {
-        if ((r & 1) != 0) {
-          r >>>= 1
-          r ^= -306674912
-        } else {
-          r >>>= 1
-        }
-      }
-      table[i] = r
-    }
-    return table
-  })()
-}
-
-const CrcTable = CrcTableClass.table
-
-function $Create_3(
-  this$static,
-  historySize,
-  keepAddBufferBefore,
-  matchMaxLen,
-  keepAddBufferAfter,
-) {
-  var cyclicBufferSize, hs, windowReservSize
-  if (historySize < 1073741567) {
-    this$static._cutValue = 16 + (matchMaxLen >> 1)
-    windowReservSize =
-      ~~(
-        (historySize + keepAddBufferBefore + matchMaxLen + keepAddBufferAfter) /
-        2
-      ) + 256
-    $Create_4(
-      this$static,
-      historySize + keepAddBufferBefore,
-      matchMaxLen + keepAddBufferAfter,
-      windowReservSize,
-    )
-    this$static._matchMaxLen = matchMaxLen
-    cyclicBufferSize = historySize + 1
-    if (this$static._cyclicBufferSize != cyclicBufferSize) {
-      this$static._son = initDim(
-        (this$static._cyclicBufferSize = cyclicBufferSize) * 2,
-      )
-    }
-
-    hs = 65536
-    if (this$static.HASH_ARRAY) {
-      hs = historySize - 1
-      hs |= hs >> 1
-      hs |= hs >> 2
-      hs |= hs >> 4
-      hs |= hs >> 8
-      hs >>= 1
-      hs |= 65535
-      if (hs > 16777216) hs >>= 1
-      this$static._hashMask = hs
-      hs += 1
-      hs += this$static.kFixHashSize
-    }
-
-    if (hs != this$static._hashSizeSum) {
-      this$static._hash = initDim((this$static._hashSizeSum = hs))
-    }
-  }
-}
-
-function $GetMatches(this$static, distances) {
-  var count,
-    cur,
-    curMatch,
-    curMatch2,
-    curMatch3,
-    cyclicPos,
-    delta,
-    hash2Value,
-    hash3Value,
-    hashValue,
-    len,
-    len0,
-    len1,
-    lenLimit,
-    matchMinPos,
-    maxLen,
-    offset,
-    pby1,
-    ptr0,
-    ptr1,
-    temp
-  if (this$static._pos + this$static._matchMaxLen <= this$static._streamPos) {
-    lenLimit = this$static._matchMaxLen
-  } else {
-    lenLimit = this$static._streamPos - this$static._pos
-    if (lenLimit < this$static.kMinMatchCheck) {
-      $MovePos_0(this$static)
-      return 0
-    }
-  }
-  offset = 0
-  matchMinPos =
-    this$static._pos > this$static._cyclicBufferSize
-      ? this$static._pos - this$static._cyclicBufferSize
-      : 0
-  cur = this$static._bufferOffset + this$static._pos
-  maxLen = 1
-  hash2Value = 0
-  hash3Value = 0
-  if (this$static.HASH_ARRAY) {
-    temp =
-      CrcTable[this$static._bufferBase[cur] & 255] ^
-      (this$static._bufferBase[cur + 1] & 255)
-    hash2Value = temp & 1023
-    temp ^= (this$static._bufferBase[cur + 2] & 255) << 8
-    hash3Value = temp & 65535
-    hashValue =
-      (temp ^ (CrcTable[this$static._bufferBase[cur + 3] & 255] << 5)) &
-      this$static._hashMask
-  } else {
-    hashValue =
-      (this$static._bufferBase[cur] & 255) ^
-      ((this$static._bufferBase[cur + 1] & 255) << 8)
-  }
-
-  curMatch = this$static._hash[this$static.kFixHashSize + hashValue] || 0
-  if (this$static.HASH_ARRAY) {
-    curMatch2 = this$static._hash[hash2Value] || 0
-    curMatch3 = this$static._hash[1024 + hash3Value] || 0
-    this$static._hash[hash2Value] = this$static._pos
-    this$static._hash[1024 + hash3Value] = this$static._pos
-    if (curMatch2 > matchMinPos) {
-      if (
-        this$static._bufferBase[this$static._bufferOffset + curMatch2] ==
-        this$static._bufferBase[cur]
-      ) {
-        distances[offset++] = maxLen = 2
-        distances[offset++] = this$static._pos - curMatch2 - 1
-      }
-    }
-    if (curMatch3 > matchMinPos) {
-      if (
-        this$static._bufferBase[this$static._bufferOffset + curMatch3] ==
-        this$static._bufferBase[cur]
-      ) {
-        if (curMatch3 == curMatch2) {
-          offset -= 2
-        }
-        distances[offset++] = maxLen = 3
-        distances[offset++] = this$static._pos - curMatch3 - 1
-        curMatch2 = curMatch3
-      }
-    }
-    if (offset != 0 && curMatch2 == curMatch) {
-      offset -= 2
-      maxLen = 1
-    }
-  }
-  this$static._hash[this$static.kFixHashSize + hashValue] = this$static._pos
-  ptr0 = (this$static._cyclicBufferPos << 1) + 1
-  ptr1 = this$static._cyclicBufferPos << 1
-  len0 = len1 = this$static.kNumHashDirectBytes
-  if (this$static.kNumHashDirectBytes != 0) {
-    if (curMatch > matchMinPos) {
-      if (
-        this$static._bufferBase[
-          this$static._bufferOffset + curMatch + this$static.kNumHashDirectBytes
-        ] != this$static._bufferBase[cur + this$static.kNumHashDirectBytes]
-      ) {
-        distances[offset++] = maxLen = this$static.kNumHashDirectBytes
-        distances[offset++] = this$static._pos - curMatch - 1
-      }
-    }
-  }
-  count = this$static._cutValue
-
-  while (true) {
-    if (curMatch <= matchMinPos || count == 0) {
-      count -= 1
-      this$static._son[ptr0] = this$static._son[ptr1] = 0
-      break
-    }
-    delta = this$static._pos - curMatch
-    cyclicPos =
-      (delta <= this$static._cyclicBufferPos
-        ? this$static._cyclicBufferPos - delta
-        : this$static._cyclicBufferPos -
-          delta +
-          this$static._cyclicBufferSize) << 1
-    pby1 = this$static._bufferOffset + curMatch
-    len = len0 < len1 ? len0 : len1
-    if (
-      this$static._bufferBase[pby1 + len] == this$static._bufferBase[cur + len]
-    ) {
-      while ((len += 1) != lenLimit) {
-        if (
-          this$static._bufferBase[pby1 + len] !=
-          this$static._bufferBase[cur + len]
-        ) {
-          break
-        }
-      }
-      if (maxLen < len) {
-        distances[offset++] = maxLen = len
-        distances[offset++] = delta - 1
-        if (len == lenLimit) {
-          this$static._son[ptr1] = this$static._son[cyclicPos]
-          this$static._son[ptr0] = this$static._son[cyclicPos + 1]
-          break
-        }
-      }
-    }
-    if (
-      (this$static._bufferBase[pby1 + len] & 255) <
-      (this$static._bufferBase[cur + len] & 255)
-    ) {
-      this$static._son[ptr1] = curMatch
-      ptr1 = cyclicPos + 1
-      curMatch = this$static._son[ptr1]
-      len1 = len
-    } else {
-      this$static._son[ptr0] = curMatch
-      ptr0 = cyclicPos
-      curMatch = this$static._son[ptr0]
-      len0 = len
-    }
-  }
-  $MovePos_0(this$static)
-  return offset
-}
-
-function $Init_5(this$static) {
-  this$static._bufferOffset = 0
-  this$static._pos = 0
-  this$static._streamPos = 0
-  this$static._streamEndWasReached = 0
-  $ReadBlock(this$static)
-  this$static._cyclicBufferPos = 0
-  $ReduceOffsets(this$static, -1)
-}
-
-function $MovePos_0(this$static) {
-  var subValue
-  if ((this$static._cyclicBufferPos += 1) >= this$static._cyclicBufferSize) {
-    this$static._cyclicBufferPos = 0
-  }
-  $MovePos_1(this$static)
-  if (this$static._pos == 1073741823) {
-    subValue = this$static._pos - this$static._cyclicBufferSize
-    $NormalizeLinks(
-      this$static._son,
-      this$static._cyclicBufferSize * 2,
-      subValue,
-    )
-    $NormalizeLinks(this$static._hash, this$static._hashSizeSum, subValue)
-    $ReduceOffsets(this$static, subValue)
-  }
-}
-
-///NOTE: This is only called after reading one whole gigabyte.
-function $NormalizeLinks(items, numItems, subValue) {
-  var i, value
-  for (i = 0; i < numItems; ++i) {
-    value = items[i] || 0
-    if (value <= subValue) {
-      value = 0
-    } else {
-      value -= subValue
-    }
-    items[i] = value
-  }
-}
-
-function $SetType(this$static, numHashBytes) {
-  this$static.HASH_ARRAY = numHashBytes > 2
-  if (this$static.HASH_ARRAY) {
-    this$static.kNumHashDirectBytes = 0
-    this$static.kMinMatchCheck = 4
-    this$static.kFixHashSize = 66560
-  } else {
-    this$static.kNumHashDirectBytes = 2
-    this$static.kMinMatchCheck = 3
-    this$static.kFixHashSize = 0
-  }
-}
-
-function $Skip(this$static, num) {
-  var count,
-    cur,
-    curMatch,
-    cyclicPos,
-    delta,
-    hash2Value,
-    hash3Value,
-    hashValue,
-    len,
-    len0,
-    len1,
-    lenLimit,
-    matchMinPos,
-    pby1,
-    ptr0,
-    ptr1,
-    temp
-  do {
-    if (this$static._pos + this$static._matchMaxLen <= this$static._streamPos) {
-      lenLimit = this$static._matchMaxLen
-    } else {
-      lenLimit = this$static._streamPos - this$static._pos
-      if (lenLimit < this$static.kMinMatchCheck) {
-        $MovePos_0(this$static)
-        continue
-      }
-    }
-    matchMinPos =
-      this$static._pos > this$static._cyclicBufferSize
-        ? this$static._pos - this$static._cyclicBufferSize
-        : 0
-    cur = this$static._bufferOffset + this$static._pos
-    if (this$static.HASH_ARRAY) {
-      temp =
-        CrcTable[this$static._bufferBase[cur] & 255] ^
-        (this$static._bufferBase[cur + 1] & 255)
-      hash2Value = temp & 1023
-      this$static._hash[hash2Value] = this$static._pos
-      temp ^= (this$static._bufferBase[cur + 2] & 255) << 8
-      hash3Value = temp & 65535
-      this$static._hash[1024 + hash3Value] = this$static._pos
-      hashValue =
-        (temp ^ (CrcTable[this$static._bufferBase[cur + 3] & 255] << 5)) &
-        this$static._hashMask
-    } else {
-      hashValue =
-        (this$static._bufferBase[cur] & 255) ^
-        ((this$static._bufferBase[cur + 1] & 255) << 8)
-    }
-    curMatch = this$static._hash[this$static.kFixHashSize + hashValue]
-    this$static._hash[this$static.kFixHashSize + hashValue] = this$static._pos
-    ptr0 = (this$static._cyclicBufferPos << 1) + 1
-    ptr1 = this$static._cyclicBufferPos << 1
-    len0 = len1 = this$static.kNumHashDirectBytes
-    count = this$static._cutValue
-
-    while (true) {
-      if (curMatch <= matchMinPos || count == 0) {
-        count -= 1
-        this$static._son[ptr0] = this$static._son[ptr1] = 0
-        break
-      }
-      delta = this$static._pos - curMatch
-      cyclicPos =
-        (delta <= this$static._cyclicBufferPos
-          ? this$static._cyclicBufferPos - delta
-          : this$static._cyclicBufferPos -
-            delta +
-            this$static._cyclicBufferSize) << 1
-      pby1 = this$static._bufferOffset + curMatch
-      len = len0 < len1 ? len0 : len1
-      if (
-        this$static._bufferBase[pby1 + len] ==
-        this$static._bufferBase[cur + len]
-      ) {
-        while ((len += 1) != lenLimit) {
-          if (
-            this$static._bufferBase[pby1 + len] !=
-            this$static._bufferBase[cur + len]
-          ) {
-            break
-          }
-        }
-        if (len == lenLimit) {
-          this$static._son[ptr1] = this$static._son[cyclicPos]
-          this$static._son[ptr0] = this$static._son[cyclicPos + 1]
-          break
-        }
-      }
-      if (
-        (this$static._bufferBase[pby1 + len] & 255) <
-        (this$static._bufferBase[cur + len] & 255)
-      ) {
-        this$static._son[ptr1] = curMatch
-        ptr1 = cyclicPos + 1
-        curMatch = this$static._son[ptr1]
-        len1 = len
-      } else {
-        this$static._son[ptr0] = curMatch
-        ptr0 = cyclicPos
-        curMatch = this$static._son[ptr0]
-        len0 = len
-      }
-    }
-    $MovePos_0(this$static)
-  } while ((num -= 1) != 0)
-}
-
-/** ce */
 /** ds */
-function $CopyBlock(this$static, distance, len) {
+function $CopyBlock(this$static: any, distance: number, len: number) {
   var pos = this$static._pos - distance - 1
   if (pos < 0) {
     pos += this$static._windowSize
@@ -1026,7 +331,7 @@ function $CopyBlock(this$static, distance, len) {
   }
 }
 
-function $Create_5(this$static, windowSize) {
+function $Create_5(this$static: any, windowSize: number) {
   if (this$static._buffer == null || this$static._windowSize != windowSize) {
     this$static._buffer = initDim(windowSize)
   }
@@ -1035,7 +340,7 @@ function $Create_5(this$static, windowSize) {
   this$static._streamPos = 0
 }
 
-function $Flush_0(this$static) {
+function $Flush_0(this$static: { _pos: number; _streamPos: number; _stream: ByteArrayOutputStream; _buffer: any[]; _windowSize: number }) {
   var size = this$static._pos - this$static._streamPos
   if (!size) {
     return
@@ -1052,7 +357,7 @@ function $Flush_0(this$static) {
   this$static._streamPos = this$static._pos
 }
 
-function $GetByte(this$static, distance) {
+function $GetByte(this$static: any, distance: number) {
   var pos = this$static._pos - distance - 1
   if (pos < 0) {
     pos += this$static._windowSize
@@ -1060,7 +365,7 @@ function $GetByte(this$static, distance) {
   return this$static._buffer[pos]
 }
 
-function $PutByte(this$static, b) {
+function $PutByte(this$static: any, b: any) {
   this$static._buffer[this$static._pos] = b
   this$static._pos += 1
   if (this$static._pos >= this$static._windowSize) {
@@ -1068,8 +373,8 @@ function $PutByte(this$static, b) {
   }
 }
 
-function $ReleaseStream(this$static) {
-  $Flush_0(this$static)
+function $ReleaseStream(this$static: { _stream: null }) {
+  $Flush_0(this$static as any)
   this$static._stream = null
 }
 /** de */
@@ -1102,11 +407,7 @@ class LzmaUtils {
     }
   }
 
-  /** cs */
-  static getPrice(prob: number, symbol: number): number {
-    return ProbPrices[(((prob - symbol) ^ -symbol) & 2047) >>> 2]
-  }
-  /** ce */
+  
 }
 
 // Legacy function wrappers
@@ -1119,22 +420,11 @@ function StateUpdateChar(index: number): number {
 function InitBitModels(probs: number[]): void {
   LzmaUtils.initBitModels(probs)
 }
-/** cs */
-function GetPrice(prob: number, symbol: number): number {
-  return LzmaUtils.getPrice(prob, symbol)
-}
-/** ce */
 
-/** cs */
-function $Chunker_0(this$static, encoder) {
-  this$static.encoder = encoder
-  this$static.decoder = null
-  this$static.alive = 1
-  return this$static
-}
-/** ce */
+
+
 /** ds */
-function $Chunker(this$static, decoder) {
+function $Chunker(this$static: any, decoder: any) {
   this$static.decoder = decoder
   this$static.encoder = null
   this$static.alive = 1
@@ -1143,7 +433,7 @@ function $Chunker(this$static, decoder) {
 /** de */
 
 /** ds */
-function $processChunkDecode(this$static) {
+function $processChunkDecode(this$static: { alive: any; encoder: any }) {
   if (!this$static.alive) {
     throw new Error('bad state')
   }
@@ -1151,13 +441,13 @@ function $processChunkDecode(this$static) {
   if (this$static.encoder) {
     throw new Error('No encoding')
   } else {
-    $processDecoderChunk(this$static)
+    $processDecoderChunk(this$static as any)
   }
   return this$static.alive
 }
 
-function $processDecoderChunk(this$static) {
-  var result = $CodeOneChunk(this$static.decoder)
+function $processDecoderChunk(this$static: { decoder: { nowPos64: LongLit; outSize: LongLit; m_OutWindow: any; m_RangeDecoder: { Stream: null } }; inBytesProcessed: LongLit; outBytesProcessed: any; alive: number }) {
+  var result = $CodeOneChunk(this$static.decoder as any)
   if (result == -1) {
     throw new Error('corrupted input')
   }
@@ -1175,37 +465,10 @@ function $processDecoderChunk(this$static) {
   }
 }
 /** de */
-/** cs */
-function $processChunkEncode(this$static) {
-  if (!this$static.alive) {
-    throw new Error('bad state')
-  }
 
-  if (this$static.encoder) {
-    $processEncoderChunk(this$static)
-  } else {
-    throw new Error('No decoding')
-  }
-  return this$static.alive
-}
-
-function $processEncoderChunk(this$static) {
-  $CodeOneBlock(
-    this$static.encoder,
-    this$static.encoder.processedInSize,
-    this$static.encoder.processedOutSize,
-    this$static.encoder.finished,
-  )
-  this$static.inBytesProcessed = this$static.encoder.processedInSize[0]
-  if (this$static.encoder.finished[0]) {
-    $ReleaseStreams(this$static.encoder)
-    this$static.alive = 0
-  }
-}
-/** ce */
 
 /** ds */
-function $CodeInChunks(this$static, inStream, outStream, outSize) {
+function $CodeInChunks(this$static: any, inStream: any, outStream: any, outSize: any) {
   this$static.m_RangeDecoder.Stream = inStream
   $ReleaseStream(this$static.m_OutWindow)
   this$static.m_OutWindow._stream = outStream
@@ -1221,7 +484,7 @@ function $CodeInChunks(this$static, inStream, outStream, outSize) {
   return $Chunker({}, this$static)
 }
 
-function $CodeOneChunk(this$static) {
+function $CodeOneChunk(this$static: { nowPos64: LongLit; m_PosStateMask: number; m_RangeDecoder: any; m_IsMatchDecoders: any; state: number; m_LiteralDecoder: any; prevByte: number; m_OutWindow: any; rep0: number; m_IsRepDecoders: any; m_IsRepG0Decoders: any; m_IsRep0LongDecoders: any; m_IsRepG1Decoders: any; rep1: any; m_IsRepG2Decoders: any; rep2: any; rep3: any; m_RepLenDecoder: any; m_LenDecoder: any; m_PosSlotDecoder: any[]; m_PosDecoders: number[]; m_PosAlignDecoder: any; m_DictionarySizeCheck: number }) {
   var decoder2, distance, len, numDirectBits, posSlot, posState
   posState = lowBits_0(this$static.nowPos64) & this$static.m_PosStateMask
   if (
@@ -1362,7 +625,7 @@ function $CodeOneChunk(this$static) {
   return 0
 }
 
-function $Decoder(this$static) {
+function $Decoder(this$static: { m_OutWindow?: any; m_RangeDecoder?: any; m_IsMatchDecoders?: any; m_IsRepDecoders?: any; m_IsRepG0Decoders?: any; m_IsRepG1Decoders?: any; m_IsRepG2Decoders?: any; m_IsRep0LongDecoders?: any; m_PosSlotDecoder?: any; m_PosDecoders?: any; m_PosAlignDecoder?: any; m_LenDecoder?: any; m_RepLenDecoder?: any; m_LiteralDecoder?: any }) {
   this$static.m_OutWindow = {}
   this$static.m_RangeDecoder = {}
   this$static.m_IsMatchDecoders = initDim(192)
@@ -1383,7 +646,7 @@ function $Decoder(this$static) {
   return this$static
 }
 
-function $Init_1(this$static) {
+function $Init_1(this$static: { m_OutWindow: { _streamPos: number; _pos: number }; m_IsMatchDecoders: number[]; m_IsRep0LongDecoders: number[]; m_IsRepDecoders: number[]; m_IsRepG0Decoders: number[]; m_IsRepG1Decoders: number[]; m_IsRepG2Decoders: number[]; m_PosDecoders: number[]; m_LiteralDecoder: any; m_PosSlotDecoder: { Models: number[] }[]; m_LenDecoder: any; m_RepLenDecoder: any; m_PosAlignDecoder: { Models: number[] }; m_RangeDecoder: any }) {
   this$static.m_OutWindow._streamPos = 0
   this$static.m_OutWindow._pos = 0
   InitBitModels(this$static.m_IsMatchDecoders)
@@ -1403,7 +666,7 @@ function $Init_1(this$static) {
   $Init_8(this$static.m_RangeDecoder)
 }
 
-function $SetDecoderProperties(this$static, properties) {
+function $SetDecoderProperties(this$static: any, properties: string | any[]) {
   var dictionarySize, i, lc, lp, pb, remainder, val
   if (properties.length < 5) return 0
   val = properties[0] & 255
@@ -1422,7 +685,7 @@ function $SetDecoderProperties(this$static, properties) {
   return $SetDictionarySize(this$static, dictionarySize)
 }
 
-function $SetDictionarySize(this$static, dictionarySize) {
+function $SetDictionarySize(this$static: any, dictionarySize: number) {
   if (dictionarySize < 0) {
     return 0
   }
@@ -1440,7 +703,7 @@ function $SetDictionarySize(this$static, dictionarySize) {
   return 1
 }
 
-function $SetLcLpPb(this$static, lc, lp, pb) {
+function $SetLcLpPb(this$static: any, lc: number, lp: number, pb: number) {
   if (lc > 8 || lp > 4 || pb > 4) {
     return 0
   }
@@ -1452,7 +715,7 @@ function $SetLcLpPb(this$static, lc, lp, pb) {
   return 1
 }
 
-function $Create(this$static, numPosStates) {
+function $Create(this$static: any, numPosStates: number) {
   for (
     ;
     this$static.m_NumPosStates < numPosStates;
@@ -1463,7 +726,7 @@ function $Create(this$static, numPosStates) {
   }
 }
 
-function $Decode(this$static, rangeDecoder, posState) {
+function $Decode(this$static: any, rangeDecoder: any, posState: number) {
   if (!$DecodeBit(rangeDecoder, this$static.m_Choice, 0)) {
     return $Decode_0(this$static.m_LowCoder[posState], rangeDecoder)
   }
@@ -1476,7 +739,7 @@ function $Decode(this$static, rangeDecoder, posState) {
   return symbol
 }
 
-function $Decoder$LenDecoder(this$static) {
+function $Decoder$LenDecoder(this$static: { m_Choice?: any; m_LowCoder?: any; m_MidCoder?: any; m_HighCoder?: any; m_NumPosStates?: any }) {
   this$static.m_Choice = initDim(2)
   this$static.m_LowCoder = initDim(16)
   this$static.m_MidCoder = initDim(16)
@@ -1485,7 +748,7 @@ function $Decoder$LenDecoder(this$static) {
   return this$static
 }
 
-function $Init(this$static) {
+function $Init(this$static: { m_Choice: number[]; m_NumPosStates: number; m_LowCoder: { Models: number[] }[]; m_MidCoder: { Models: number[] }[]; m_HighCoder: { Models: number[] } }) {
   InitBitModels(this$static.m_Choice)
   for (var posState = 0; posState < this$static.m_NumPosStates; ++posState) {
     InitBitModels(this$static.m_LowCoder[posState].Models)
@@ -1494,7 +757,7 @@ function $Init(this$static) {
   InitBitModels(this$static.m_HighCoder.Models)
 }
 
-function $Create_0(this$static, numPosBits, numPrevBits) {
+function $Create_0(this$static: any, numPosBits: number, numPrevBits: any) {
   var i, numStates
   if (
     this$static.m_Coders != null &&
@@ -1511,14 +774,14 @@ function $Create_0(this$static, numPosBits, numPrevBits) {
     this$static.m_Coders[i] = $Decoder$LiteralDecoder$Decoder2({})
 }
 
-function $GetDecoder(this$static, pos, prevByte) {
+function $GetDecoder(this$static: any, pos: number, prevByte: number) {
   return this$static.m_Coders[
     ((pos & this$static.m_PosMask) << this$static.m_NumPrevBits) +
       ((prevByte & 255) >>> (8 - this$static.m_NumPrevBits))
   ]
 }
 
-function $Init_0(this$static) {
+function $Init_0(this$static: { m_NumPrevBits: any; m_NumPosBits: any; m_Coders: { m_Decoders: number[] }[] }) {
   var i, numStates
   numStates = 1 << (this$static.m_NumPrevBits + this$static.m_NumPosBits)
   for (i = 0; i < numStates; ++i) {
@@ -1526,7 +789,7 @@ function $Init_0(this$static) {
   }
 }
 
-function $DecodeNormal(this$static, rangeDecoder) {
+function $DecodeNormal(this$static: any, rangeDecoder: any) {
   var symbol = 1
   do {
     symbol =
@@ -1535,7 +798,7 @@ function $DecodeNormal(this$static, rangeDecoder) {
   return (symbol << 24) >> 24
 }
 
-function $DecodeWithMatchByte(this$static, rangeDecoder, matchByte) {
+function $DecodeWithMatchByte(this$static: any, rangeDecoder: any, matchByte: number) {
   var bit,
     matchBit,
     symbol = 1
@@ -1560,1481 +823,13 @@ function $DecodeWithMatchByte(this$static, rangeDecoder, matchByte) {
   return (symbol << 24) >> 24
 }
 
-function $Decoder$LiteralDecoder$Decoder2(this$static) {
+function $Decoder$LiteralDecoder$Decoder2(this$static: { m_Decoders?: any }) {
   this$static.m_Decoders = initDim(768)
   return this$static
 }
 
 /** de */
-/** cs */
-/**
- * Fast position lookup table for position slot calculations
- */
-class FastPosClass {
-  static readonly table: number[] = (() => {
-    const table = [0, 1]
-    let c = 2
-    for (let slotFast = 2; slotFast < 22; ++slotFast) {
-      let s = slotFast
-      s >>= 1
-      s -= 1
-      let k = 1
-      k <<= s
-      for (let j = 0; j < k; ++j, ++c) {
-        table[c] = (slotFast << 24) >> 24
-      }
-    }
-    return table
-  })()
-}
 
-const g_FastPos = FastPosClass.table
-
-function $Backward(this$static, cur) {
-  var backCur, backMem, posMem, posPrev
-  this$static._optimumEndIndex = cur
-  posMem = this$static._optimum[cur].PosPrev
-  backMem = this$static._optimum[cur].BackPrev
-  do {
-    if (this$static._optimum[cur].Prev1IsChar) {
-      $MakeAsChar(this$static._optimum[posMem])
-      this$static._optimum[posMem].PosPrev = posMem - 1
-      if (this$static._optimum[cur].Prev2) {
-        this$static._optimum[posMem - 1].Prev1IsChar = 0
-        this$static._optimum[posMem - 1].PosPrev =
-          this$static._optimum[cur].PosPrev2
-        this$static._optimum[posMem - 1].BackPrev =
-          this$static._optimum[cur].BackPrev2
-      }
-    }
-    posPrev = posMem
-    backCur = backMem
-    backMem = this$static._optimum[posPrev].BackPrev
-    posMem = this$static._optimum[posPrev].PosPrev
-    this$static._optimum[posPrev].BackPrev = backCur
-    this$static._optimum[posPrev].PosPrev = cur
-    cur = posPrev
-  } while (cur > 0)
-  this$static.backRes = this$static._optimum[0].BackPrev
-  this$static._optimumCurrentIndex = this$static._optimum[0].PosPrev
-  return this$static._optimumCurrentIndex
-}
-
-function $BaseInit(this$static) {
-  this$static._state = 0
-  this$static._previousByte = 0
-  for (var i = 0; i < 4; ++i) {
-    this$static._repDistances[i] = 0
-  }
-}
-
-function $CodeOneBlock(this$static, inSize, outSize, finished) {
-  var baseVal,
-    complexState,
-    curByte,
-    distance,
-    footerBits,
-    len,
-    lenToPosState,
-    matchByte,
-    pos,
-    posReduced,
-    posSlot,
-    posState,
-    progressPosValuePrev,
-    subCoder
-  inSize[0] = P0_longLit
-  outSize[0] = P0_longLit
-  finished[0] = 1
-  if (this$static._inStream) {
-    this$static._matchFinder._stream = this$static._inStream
-    $Init_5(this$static._matchFinder)
-    this$static._needReleaseMFStream = 1
-    this$static._inStream = null
-  }
-  if (this$static._finished) {
-    return
-  }
-  this$static._finished = 1
-  progressPosValuePrev = this$static.nowPos64
-  if (eq(this$static.nowPos64, P0_longLit)) {
-    if (!$GetNumAvailableBytes(this$static._matchFinder)) {
-      $Flush(this$static, lowBits_0(this$static.nowPos64))
-      return
-    }
-    $ReadMatchDistances(this$static)
-    posState = lowBits_0(this$static.nowPos64) & this$static._posStateMask
-    $Encode_3(
-      this$static._rangeEncoder,
-      this$static._isMatch,
-      (this$static._state << 4) + posState,
-      0,
-    )
-    this$static._state = StateUpdateChar(this$static._state)
-    curByte = $GetIndexByte(
-      this$static._matchFinder,
-      -this$static._additionalOffset,
-    )
-    $Encode_1(
-      $GetSubCoder(
-        this$static._literalEncoder,
-        lowBits_0(this$static.nowPos64),
-        this$static._previousByte,
-      ),
-      this$static._rangeEncoder,
-      curByte,
-    )
-    this$static._previousByte = curByte
-    this$static._additionalOffset -= 1
-    this$static.nowPos64 = add(this$static.nowPos64, P1_longLit)
-  }
-  if (!$GetNumAvailableBytes(this$static._matchFinder)) {
-    $Flush(this$static, lowBits_0(this$static.nowPos64))
-    return
-  }
-
-  while (true) {
-    len = $GetOptimum(this$static, lowBits_0(this$static.nowPos64))
-    pos = this$static.backRes
-    posState = lowBits_0(this$static.nowPos64) & this$static._posStateMask
-    complexState = (this$static._state << 4) + posState
-    if (len == 1 && pos == -1) {
-      $Encode_3(
-        this$static._rangeEncoder,
-        this$static._isMatch,
-        complexState,
-        0,
-      )
-      curByte = $GetIndexByte(
-        this$static._matchFinder,
-        -this$static._additionalOffset,
-      )
-      subCoder = $GetSubCoder(
-        this$static._literalEncoder,
-        lowBits_0(this$static.nowPos64),
-        this$static._previousByte,
-      )
-      if (this$static._state < 7) {
-        $Encode_1(subCoder, this$static._rangeEncoder, curByte)
-      } else {
-        matchByte = $GetIndexByte(
-          this$static._matchFinder,
-          -this$static._repDistances[0] - 1 - this$static._additionalOffset,
-        )
-        $EncodeMatched(subCoder, this$static._rangeEncoder, matchByte, curByte)
-      }
-      this$static._previousByte = curByte
-      this$static._state = StateUpdateChar(this$static._state)
-    } else {
-      $Encode_3(
-        this$static._rangeEncoder,
-        this$static._isMatch,
-        complexState,
-        1,
-      )
-      if (pos < 4) {
-        $Encode_3(
-          this$static._rangeEncoder,
-          this$static._isRep,
-          this$static._state,
-          1,
-        )
-        if (!pos) {
-          $Encode_3(
-            this$static._rangeEncoder,
-            this$static._isRepG0,
-            this$static._state,
-            0,
-          )
-          if (len == 1) {
-            $Encode_3(
-              this$static._rangeEncoder,
-              this$static._isRep0Long,
-              complexState,
-              0,
-            )
-          } else {
-            $Encode_3(
-              this$static._rangeEncoder,
-              this$static._isRep0Long,
-              complexState,
-              1,
-            )
-          }
-        } else {
-          $Encode_3(
-            this$static._rangeEncoder,
-            this$static._isRepG0,
-            this$static._state,
-            1,
-          )
-          if (pos == 1) {
-            $Encode_3(
-              this$static._rangeEncoder,
-              this$static._isRepG1,
-              this$static._state,
-              0,
-            )
-          } else {
-            $Encode_3(
-              this$static._rangeEncoder,
-              this$static._isRepG1,
-              this$static._state,
-              1,
-            )
-            $Encode_3(
-              this$static._rangeEncoder,
-              this$static._isRepG2,
-              this$static._state,
-              pos - 2,
-            )
-          }
-        }
-        if (len == 1) {
-          this$static._state = this$static._state < 7 ? 9 : 11
-        } else {
-          $Encode_0(
-            this$static._repMatchLenEncoder,
-            this$static._rangeEncoder,
-            len - 2,
-            posState,
-          )
-          this$static._state = this$static._state < 7 ? 8 : 11
-        }
-        distance = this$static._repDistances[pos]
-        if (pos != 0) {
-          for (let i = pos; i >= 1; --i) {
-            this$static._repDistances[i] = this$static._repDistances[i - 1]
-          }
-          this$static._repDistances[0] = distance
-        }
-      } else {
-        $Encode_3(
-          this$static._rangeEncoder,
-          this$static._isRep,
-          this$static._state,
-          0,
-        )
-        this$static._state = this$static._state < 7 ? 7 : 10
-        $Encode_0(
-          this$static._lenEncoder,
-          this$static._rangeEncoder,
-          len - 2,
-          posState,
-        )
-        pos -= 4
-        posSlot = GetPosSlot(pos)
-        lenToPosState = GetLenToPosState(len)
-        $Encode_2(
-          this$static._posSlotEncoder[lenToPosState],
-          this$static._rangeEncoder,
-          posSlot,
-        )
-        if (posSlot >= 4) {
-          footerBits = (posSlot >> 1) - 1
-          baseVal = (2 | (posSlot & 1)) << footerBits
-          posReduced = pos - baseVal
-          if (posSlot < 14) {
-            ReverseEncode(
-              this$static._posEncoders,
-              baseVal - posSlot - 1,
-              this$static._rangeEncoder,
-              footerBits,
-              posReduced,
-            )
-          } else {
-            $EncodeDirectBits(
-              this$static._rangeEncoder,
-              posReduced >> 4,
-              footerBits - 4,
-            )
-            $ReverseEncode(
-              this$static._posAlignEncoder,
-              this$static._rangeEncoder,
-              posReduced & 15,
-            )
-            this$static._alignPriceCount += 1
-          }
-        }
-        distance = pos
-        for (let i = 3; i >= 1; --i) {
-          this$static._repDistances[i] = this$static._repDistances[i - 1]
-        }
-        this$static._repDistances[0] = distance
-        this$static._matchPriceCount += 1
-      }
-      this$static._previousByte = $GetIndexByte(
-        this$static._matchFinder,
-        len - 1 - this$static._additionalOffset,
-      )
-    }
-    this$static._additionalOffset -= len
-    this$static.nowPos64 = add(this$static.nowPos64, fromInt(len))
-    if (!this$static._additionalOffset) {
-      if (this$static._matchPriceCount >= 128) {
-        $FillDistancesPrices(this$static)
-      }
-      if (this$static._alignPriceCount >= 16) {
-        $FillAlignPrices(this$static)
-      }
-      inSize[0] = this$static.nowPos64
-      outSize[0] = $GetProcessedSizeAdd(this$static._rangeEncoder)
-      if (!$GetNumAvailableBytes(this$static._matchFinder)) {
-        $Flush(this$static, lowBits_0(this$static.nowPos64))
-        return
-      }
-      if (
-        compare(sub(this$static.nowPos64, progressPosValuePrev), [4096, 0]) >= 0
-      ) {
-        this$static._finished = 0
-        finished[0] = 0
-        return
-      }
-    }
-  }
-}
-
-function $Create_2(this$static) {
-  var bt, numHashBytes
-  if (!this$static._matchFinder) {
-    bt = {}
-    numHashBytes = 4
-    if (!this$static._matchFinderType) {
-      numHashBytes = 2
-    }
-    $SetType(bt, numHashBytes)
-    this$static._matchFinder = bt
-  }
-  $Create_1(
-    this$static._literalEncoder,
-    this$static._numLiteralPosStateBits,
-    this$static._numLiteralContextBits,
-  )
-  if (
-    this$static._dictionarySize == this$static._dictionarySizePrev &&
-    this$static._numFastBytesPrev == this$static._numFastBytes
-  ) {
-    return
-  }
-  $Create_3(
-    this$static._matchFinder,
-    this$static._dictionarySize,
-    4096,
-    this$static._numFastBytes,
-    274,
-  )
-  this$static._dictionarySizePrev = this$static._dictionarySize
-  this$static._numFastBytesPrev = this$static._numFastBytes
-}
-
-function $Encoder(this$static) {
-  var i
-  this$static._repDistances = initDim(4)
-  this$static._optimum = []
-  this$static._rangeEncoder = {}
-  this$static._isMatch = initDim(192)
-  this$static._isRep = initDim(12)
-  this$static._isRepG0 = initDim(12)
-  this$static._isRepG1 = initDim(12)
-  this$static._isRepG2 = initDim(12)
-  this$static._isRep0Long = initDim(192)
-  this$static._posSlotEncoder = []
-  this$static._posEncoders = initDim(114)
-  this$static._posAlignEncoder = $BitTreeEncoder({}, 4)
-  this$static._lenEncoder = $Encoder$LenPriceTableEncoder({})
-  this$static._repMatchLenEncoder = $Encoder$LenPriceTableEncoder({})
-  this$static._literalEncoder = {}
-  this$static._matchDistances = []
-  this$static._posSlotPrices = []
-  this$static._distancesPrices = []
-  this$static._alignPrices = initDim(16)
-  this$static.reps = initDim(4)
-  this$static.repLens = initDim(4)
-  this$static.processedInSize = [P0_longLit]
-  this$static.processedOutSize = [P0_longLit]
-  this$static.finished = [0]
-  this$static.properties = initDim(5)
-  this$static.tempPrices = initDim(128)
-  this$static._longestMatchLength = 0
-  this$static._matchFinderType = 1
-  this$static._numDistancePairs = 0
-  this$static._numFastBytesPrev = -1
-  this$static.backRes = 0
-  for (i = 0; i < 4096; ++i) {
-    this$static._optimum[i] = {}
-  }
-  for (i = 0; i < 4; ++i) {
-    this$static._posSlotEncoder[i] = $BitTreeEncoder({}, 6)
-  }
-  return this$static
-}
-
-function $FillAlignPrices(this$static) {
-  for (var i = 0; i < 16; ++i) {
-    this$static._alignPrices[i] = $ReverseGetPrice(
-      this$static._posAlignEncoder,
-      i,
-    )
-  }
-  this$static._alignPriceCount = 0
-}
-
-function $FillDistancesPrices(this$static) {
-  var baseVal, encoder, footerBits, i, lenToPosState, posSlot, st, st2
-  for (i = 4; i < 128; ++i) {
-    posSlot = GetPosSlot(i)
-    footerBits = (posSlot >> 1) - 1
-    baseVal = (2 | (posSlot & 1)) << footerBits
-    this$static.tempPrices[i] = ReverseGetPrice(
-      this$static._posEncoders,
-      baseVal - posSlot - 1,
-      footerBits,
-      i - baseVal,
-    )
-  }
-  for (lenToPosState = 0; lenToPosState < 4; ++lenToPosState) {
-    encoder = this$static._posSlotEncoder[lenToPosState]
-    st = lenToPosState << 6
-    for (posSlot = 0; posSlot < this$static._distTableSize; posSlot += 1) {
-      this$static._posSlotPrices[st + posSlot] = $GetPrice_1(encoder, posSlot)
-    }
-    for (posSlot = 14; posSlot < this$static._distTableSize; posSlot += 1) {
-      this$static._posSlotPrices[st + posSlot] += ((posSlot >> 1) - 1 - 4) << 6
-    }
-    st2 = lenToPosState * 128
-    for (i = 0; i < 4; ++i) {
-      this$static._distancesPrices[st2 + i] = this$static._posSlotPrices[st + i]
-    }
-    for (; i < 128; ++i) {
-      this$static._distancesPrices[st2 + i] =
-        this$static._posSlotPrices[st + GetPosSlot(i)] +
-        this$static.tempPrices[i]
-    }
-  }
-  this$static._matchPriceCount = 0
-}
-
-function $Flush(this$static, nowPos) {
-  $ReleaseMFStream(this$static)
-  $WriteEndMarker(this$static, nowPos & this$static._posStateMask)
-  for (var i = 0; i < 5; ++i) {
-    $ShiftLow(this$static._rangeEncoder)
-  }
-}
-
-function $GetOptimum(this$static, position) {
-  var cur,
-    curAnd1Price,
-    curAndLenCharPrice,
-    curAndLenPrice,
-    curBack,
-    curPrice,
-    currentByte,
-    distance,
-    i,
-    len,
-    lenEnd,
-    lenMain,
-    lenRes,
-    lenTest,
-    lenTest2,
-    lenTestTemp,
-    matchByte,
-    matchPrice,
-    newLen,
-    nextIsChar,
-    nextMatchPrice,
-    nextOptimum,
-    nextRepMatchPrice,
-    normalMatchPrice,
-    numAvailableBytes,
-    numAvailableBytesFull,
-    numDistancePairs,
-    offs,
-    offset,
-    opt,
-    optimum,
-    pos,
-    posPrev,
-    posState,
-    posStateNext,
-    price_4,
-    repIndex,
-    repLen,
-    repMatchPrice,
-    repMaxIndex,
-    shortRepPrice,
-    startLen,
-    state,
-    state2,
-    t,
-    price,
-    price_0,
-    price_1,
-    price_2,
-    price_3
-  if (this$static._optimumEndIndex != this$static._optimumCurrentIndex) {
-    lenRes =
-      this$static._optimum[this$static._optimumCurrentIndex].PosPrev -
-      this$static._optimumCurrentIndex
-    this$static.backRes =
-      this$static._optimum[this$static._optimumCurrentIndex].BackPrev
-    this$static._optimumCurrentIndex =
-      this$static._optimum[this$static._optimumCurrentIndex].PosPrev
-    return lenRes
-  }
-  this$static._optimumCurrentIndex = this$static._optimumEndIndex = 0
-  if (this$static._longestMatchWasFound) {
-    lenMain = this$static._longestMatchLength
-    this$static._longestMatchWasFound = 0
-  } else {
-    lenMain = $ReadMatchDistances(this$static)
-  }
-  numDistancePairs = this$static._numDistancePairs
-  numAvailableBytes = $GetNumAvailableBytes(this$static._matchFinder) + 1
-  if (numAvailableBytes < 2) {
-    this$static.backRes = -1
-    return 1
-  }
-  if (numAvailableBytes > 273) {
-    numAvailableBytes = 273
-  }
-  repMaxIndex = 0
-  for (i = 0; i < 4; ++i) {
-    this$static.reps[i] = this$static._repDistances[i]
-    this$static.repLens[i] = $GetMatchLen(
-      this$static._matchFinder,
-      -1,
-      this$static.reps[i],
-      273,
-    )
-    if (this$static.repLens[i] > this$static.repLens[repMaxIndex]) {
-      repMaxIndex = i
-    }
-  }
-  if (this$static.repLens[repMaxIndex] >= this$static._numFastBytes) {
-    this$static.backRes = repMaxIndex
-    lenRes = this$static.repLens[repMaxIndex]
-    $MovePos(this$static, lenRes - 1)
-    return lenRes
-  }
-  if (lenMain >= this$static._numFastBytes) {
-    this$static.backRes = this$static._matchDistances[numDistancePairs - 1] + 4
-    $MovePos(this$static, lenMain - 1)
-    return lenMain
-  }
-  currentByte = $GetIndexByte(this$static._matchFinder, -1)
-  matchByte = $GetIndexByte(
-    this$static._matchFinder,
-    -this$static._repDistances[0] - 1 - 1,
-  )
-  if (
-    lenMain < 2 &&
-    currentByte != matchByte &&
-    this$static.repLens[repMaxIndex] < 2
-  ) {
-    this$static.backRes = -1
-    return 1
-  }
-  this$static._optimum[0].State = this$static._state
-  posState = position & this$static._posStateMask
-  this$static._optimum[1].Price =
-    ProbPrices[
-      this$static._isMatch[(this$static._state << 4) + posState] >>> 2
-    ] +
-    $GetPrice_0(
-      $GetSubCoder(
-        this$static._literalEncoder,
-        position,
-        this$static._previousByte,
-      ),
-      this$static._state >= 7,
-      matchByte,
-      currentByte,
-    )
-  $MakeAsChar(this$static._optimum[1])
-  matchPrice =
-    ProbPrices[
-      (2048 - this$static._isMatch[(this$static._state << 4) + posState]) >>> 2
-    ]
-  repMatchPrice =
-    matchPrice +
-    ProbPrices[(2048 - this$static._isRep[this$static._state]) >>> 2]
-  if (matchByte == currentByte) {
-    shortRepPrice =
-      repMatchPrice +
-      $GetRepLen1Price(this$static, this$static._state, posState)
-    if (shortRepPrice < this$static._optimum[1].Price) {
-      this$static._optimum[1].Price = shortRepPrice
-      $MakeAsShortRep(this$static._optimum[1])
-    }
-  }
-  lenEnd =
-    lenMain >= this$static.repLens[repMaxIndex]
-      ? lenMain
-      : this$static.repLens[repMaxIndex]
-  if (lenEnd < 2) {
-    this$static.backRes = this$static._optimum[1].BackPrev
-    return 1
-  }
-  this$static._optimum[1].PosPrev = 0
-  this$static._optimum[0].Backs0 = this$static.reps[0]
-  this$static._optimum[0].Backs1 = this$static.reps[1]
-  this$static._optimum[0].Backs2 = this$static.reps[2]
-  this$static._optimum[0].Backs3 = this$static.reps[3]
-  len = lenEnd
-  do {
-    this$static._optimum[len].Price = 268435455
-    len -= 1
-  } while (len >= 2)
-  for (i = 0; i < 4; ++i) {
-    repLen = this$static.repLens[i]
-    if (repLen < 2) {
-      continue
-    }
-    price_4 =
-      repMatchPrice +
-      $GetPureRepPrice(this$static, i, this$static._state, posState)
-    do {
-      curAndLenPrice =
-        price_4 +
-        $GetPrice(this$static._repMatchLenEncoder, repLen - 2, posState)
-      optimum = this$static._optimum[repLen]
-      if (curAndLenPrice < optimum.Price) {
-        optimum.Price = curAndLenPrice
-        optimum.PosPrev = 0
-        optimum.BackPrev = i
-        optimum.Prev1IsChar = 0
-      }
-    } while ((repLen -= 1) >= 2)
-  }
-  normalMatchPrice =
-    matchPrice + ProbPrices[this$static._isRep[this$static._state] >>> 2]
-  len = this$static.repLens[0] >= 2 ? this$static.repLens[0] + 1 : 2
-  if (len <= lenMain) {
-    offs = 0
-    while (len > this$static._matchDistances[offs]) {
-      offs += 2
-    }
-    for (; ; len += 1) {
-      distance = this$static._matchDistances[offs + 1]
-      curAndLenPrice =
-        normalMatchPrice + $GetPosLenPrice(this$static, distance, len, posState)
-      optimum = this$static._optimum[len]
-      if (curAndLenPrice < optimum.Price) {
-        optimum.Price = curAndLenPrice
-        optimum.PosPrev = 0
-        optimum.BackPrev = distance + 4
-        optimum.Prev1IsChar = 0
-      }
-      if (len == this$static._matchDistances[offs]) {
-        offs += 2
-        if (offs == numDistancePairs) {
-          break
-        }
-      }
-    }
-  }
-  cur = 0
-
-  while (true) {
-    ++cur
-    if (cur == lenEnd) {
-      return $Backward(this$static, cur)
-    }
-    newLen = $ReadMatchDistances(this$static)
-    numDistancePairs = this$static._numDistancePairs
-    if (newLen >= this$static._numFastBytes) {
-      this$static._longestMatchLength = newLen
-      this$static._longestMatchWasFound = 1
-      return $Backward(this$static, cur)
-    }
-    position += 1
-    posPrev = this$static._optimum[cur].PosPrev
-    if (this$static._optimum[cur].Prev1IsChar) {
-      posPrev -= 1
-      if (this$static._optimum[cur].Prev2) {
-        state = this$static._optimum[this$static._optimum[cur].PosPrev2].State
-        if (this$static._optimum[cur].BackPrev2 < 4) {
-          state = state < 7 ? 8 : 11
-        } else {
-          state = state < 7 ? 7 : 10
-        }
-      } else {
-        state = this$static._optimum[posPrev].State
-      }
-      state = StateUpdateChar(state)
-    } else {
-      state = this$static._optimum[posPrev].State
-    }
-    if (posPrev == cur - 1) {
-      if (!this$static._optimum[cur].BackPrev) {
-        state = state < 7 ? 9 : 11
-      } else {
-        state = StateUpdateChar(state)
-      }
-    } else {
-      if (
-        this$static._optimum[cur].Prev1IsChar &&
-        this$static._optimum[cur].Prev2
-      ) {
-        posPrev = this$static._optimum[cur].PosPrev2
-        pos = this$static._optimum[cur].BackPrev2
-        state = state < 7 ? 8 : 11
-      } else {
-        pos = this$static._optimum[cur].BackPrev
-        if (pos < 4) {
-          state = state < 7 ? 8 : 11
-        } else {
-          state = state < 7 ? 7 : 10
-        }
-      }
-      opt = this$static._optimum[posPrev]
-      if (pos < 4) {
-        if (!pos) {
-          this$static.reps[0] = opt.Backs0
-          this$static.reps[1] = opt.Backs1
-          this$static.reps[2] = opt.Backs2
-          this$static.reps[3] = opt.Backs3
-        } else if (pos == 1) {
-          this$static.reps[0] = opt.Backs1
-          this$static.reps[1] = opt.Backs0
-          this$static.reps[2] = opt.Backs2
-          this$static.reps[3] = opt.Backs3
-        } else if (pos == 2) {
-          this$static.reps[0] = opt.Backs2
-          this$static.reps[1] = opt.Backs0
-          this$static.reps[2] = opt.Backs1
-          this$static.reps[3] = opt.Backs3
-        } else {
-          this$static.reps[0] = opt.Backs3
-          this$static.reps[1] = opt.Backs0
-          this$static.reps[2] = opt.Backs1
-          this$static.reps[3] = opt.Backs2
-        }
-      } else {
-        this$static.reps[0] = pos - 4
-        this$static.reps[1] = opt.Backs0
-        this$static.reps[2] = opt.Backs1
-        this$static.reps[3] = opt.Backs2
-      }
-    }
-    this$static._optimum[cur].State = state
-    this$static._optimum[cur].Backs0 = this$static.reps[0]
-    this$static._optimum[cur].Backs1 = this$static.reps[1]
-    this$static._optimum[cur].Backs2 = this$static.reps[2]
-    this$static._optimum[cur].Backs3 = this$static.reps[3]
-    curPrice = this$static._optimum[cur].Price
-    currentByte = $GetIndexByte(this$static._matchFinder, -1)
-    matchByte = $GetIndexByte(
-      this$static._matchFinder,
-      -this$static.reps[0] - 1 - 1,
-    )
-    posState = position & this$static._posStateMask
-    curAnd1Price =
-      curPrice +
-      ProbPrices[this$static._isMatch[(state << 4) + posState] >>> 2] +
-      $GetPrice_0(
-        $GetSubCoder(
-          this$static._literalEncoder,
-          position,
-          $GetIndexByte(this$static._matchFinder, -2),
-        ),
-        state >= 7,
-        matchByte,
-        currentByte,
-      )
-    nextOptimum = this$static._optimum[cur + 1]
-    nextIsChar = 0
-    if (curAnd1Price < nextOptimum.Price) {
-      nextOptimum.Price = curAnd1Price
-      nextOptimum.PosPrev = cur
-      nextOptimum.BackPrev = -1
-      nextOptimum.Prev1IsChar = 0
-      nextIsChar = 1
-    }
-    matchPrice =
-      curPrice +
-      ProbPrices[(2048 - this$static._isMatch[(state << 4) + posState]) >>> 2]
-    repMatchPrice =
-      matchPrice + ProbPrices[(2048 - this$static._isRep[state]) >>> 2]
-    if (
-      matchByte == currentByte &&
-      !(nextOptimum.PosPrev < cur && !nextOptimum.BackPrev)
-    ) {
-      shortRepPrice =
-        repMatchPrice +
-        (ProbPrices[this$static._isRepG0[state] >>> 2] +
-          ProbPrices[this$static._isRep0Long[(state << 4) + posState] >>> 2])
-      if (shortRepPrice <= nextOptimum.Price) {
-        nextOptimum.Price = shortRepPrice
-        nextOptimum.PosPrev = cur
-        nextOptimum.BackPrev = 0
-        nextOptimum.Prev1IsChar = 0
-        nextIsChar = 1
-      }
-    }
-    numAvailableBytesFull = $GetNumAvailableBytes(this$static._matchFinder) + 1
-    numAvailableBytesFull =
-      4095 - cur < numAvailableBytesFull ? 4095 - cur : numAvailableBytesFull
-    numAvailableBytes = numAvailableBytesFull
-    if (numAvailableBytes < 2) {
-      continue
-    }
-    if (numAvailableBytes > this$static._numFastBytes) {
-      numAvailableBytes = this$static._numFastBytes
-    }
-    if (!nextIsChar && matchByte != currentByte) {
-      t = Math.min(numAvailableBytesFull - 1, this$static._numFastBytes)
-      lenTest2 = $GetMatchLen(
-        this$static._matchFinder,
-        0,
-        this$static.reps[0],
-        t,
-      )
-      if (lenTest2 >= 2) {
-        state2 = StateUpdateChar(state)
-        posStateNext = (position + 1) & this$static._posStateMask
-        nextRepMatchPrice =
-          curAnd1Price +
-          ProbPrices[
-            (2048 - this$static._isMatch[(state2 << 4) + posStateNext]) >>> 2
-          ] +
-          ProbPrices[(2048 - this$static._isRep[state2]) >>> 2]
-        offset = cur + 1 + lenTest2
-        while (lenEnd < offset) {
-          this$static._optimum[(lenEnd += 1)].Price = 268435455
-        }
-        curAndLenPrice =
-          nextRepMatchPrice +
-          ((price = $GetPrice(
-            this$static._repMatchLenEncoder,
-            lenTest2 - 2,
-            posStateNext,
-          )),
-          price + $GetPureRepPrice(this$static, 0, state2, posStateNext))
-        optimum = this$static._optimum[offset]
-        if (curAndLenPrice < optimum.Price) {
-          optimum.Price = curAndLenPrice
-          optimum.PosPrev = cur + 1
-          optimum.BackPrev = 0
-          optimum.Prev1IsChar = 1
-          optimum.Prev2 = 0
-        }
-      }
-    }
-    startLen = 2
-    for (repIndex = 0; repIndex < 4; ++repIndex) {
-      lenTest = $GetMatchLen(
-        this$static._matchFinder,
-        -1,
-        this$static.reps[repIndex],
-        numAvailableBytes,
-      )
-      if (lenTest < 2) {
-        continue
-      }
-      lenTestTemp = lenTest
-      do {
-        while (lenEnd < cur + lenTest) {
-          this$static._optimum[(lenEnd += 1)].Price = 268435455
-        }
-        curAndLenPrice =
-          repMatchPrice +
-          ((price_0 = $GetPrice(
-            this$static._repMatchLenEncoder,
-            lenTest - 2,
-            posState,
-          )),
-          price_0 + $GetPureRepPrice(this$static, repIndex, state, posState))
-        optimum = this$static._optimum[cur + lenTest]
-        if (curAndLenPrice < optimum.Price) {
-          optimum.Price = curAndLenPrice
-          optimum.PosPrev = cur
-          optimum.BackPrev = repIndex
-          optimum.Prev1IsChar = 0
-        }
-      } while ((lenTest -= 1) >= 2)
-      lenTest = lenTestTemp
-      if (!repIndex) {
-        startLen = lenTest + 1
-      }
-      if (lenTest < numAvailableBytesFull) {
-        t = Math.min(
-          numAvailableBytesFull - 1 - lenTest,
-          this$static._numFastBytes,
-        )
-        lenTest2 = $GetMatchLen(
-          this$static._matchFinder,
-          lenTest,
-          this$static.reps[repIndex],
-          t,
-        )
-        if (lenTest2 >= 2) {
-          state2 = state < 7 ? 8 : 11
-          posStateNext = (position + lenTest) & this$static._posStateMask
-          curAndLenCharPrice =
-            repMatchPrice +
-            ((price_1 = $GetPrice(
-              this$static._repMatchLenEncoder,
-              lenTest - 2,
-              posState,
-            )),
-            price_1 +
-              $GetPureRepPrice(this$static, repIndex, state, posState)) +
-            ProbPrices[
-              this$static._isMatch[(state2 << 4) + posStateNext] >>> 2
-            ] +
-            $GetPrice_0(
-              $GetSubCoder(
-                this$static._literalEncoder,
-                position + lenTest,
-                $GetIndexByte(this$static._matchFinder, lenTest - 1 - 1),
-              ),
-              1,
-              $GetIndexByte(
-                this$static._matchFinder,
-                lenTest - 1 - (this$static.reps[repIndex] + 1),
-              ),
-              $GetIndexByte(this$static._matchFinder, lenTest - 1),
-            )
-          state2 = StateUpdateChar(state2)
-          posStateNext = (position + lenTest + 1) & this$static._posStateMask
-          nextMatchPrice =
-            curAndLenCharPrice +
-            ProbPrices[
-              (2048 - this$static._isMatch[(state2 << 4) + posStateNext]) >>> 2
-            ]
-          nextRepMatchPrice =
-            nextMatchPrice +
-            ProbPrices[(2048 - this$static._isRep[state2]) >>> 2]
-          offset = lenTest + 1 + lenTest2
-          while (lenEnd < cur + offset) {
-            this$static._optimum[(lenEnd += 1)].Price = 268435455
-          }
-          curAndLenPrice =
-            nextRepMatchPrice +
-            ((price_2 = $GetPrice(
-              this$static._repMatchLenEncoder,
-              lenTest2 - 2,
-              posStateNext,
-            )),
-            price_2 + $GetPureRepPrice(this$static, 0, state2, posStateNext))
-          optimum = this$static._optimum[cur + offset]
-          if (curAndLenPrice < optimum.Price) {
-            optimum.Price = curAndLenPrice
-            optimum.PosPrev = cur + lenTest + 1
-            optimum.BackPrev = 0
-            optimum.Prev1IsChar = 1
-            optimum.Prev2 = 1
-            optimum.PosPrev2 = cur
-            optimum.BackPrev2 = repIndex
-          }
-        }
-      }
-    }
-    if (newLen > numAvailableBytes) {
-      newLen = numAvailableBytes
-      for (
-        numDistancePairs = 0;
-        newLen > this$static._matchDistances[numDistancePairs];
-        numDistancePairs += 2
-      ) {
-        //
-      }
-      this$static._matchDistances[numDistancePairs] = newLen
-      numDistancePairs += 2
-    }
-    if (newLen >= startLen) {
-      normalMatchPrice =
-        matchPrice + ProbPrices[this$static._isRep[state] >>> 2]
-      while (lenEnd < cur + newLen) {
-        this$static._optimum[(lenEnd += 1)].Price = 268435455
-      }
-      offs = 0
-      while (startLen > this$static._matchDistances[offs]) {
-        offs += 2
-      }
-      for (lenTest = startLen; ; lenTest += 1) {
-        curBack = this$static._matchDistances[offs + 1]
-        curAndLenPrice =
-          normalMatchPrice +
-          $GetPosLenPrice(this$static, curBack, lenTest, posState)
-        optimum = this$static._optimum[cur + lenTest]
-        if (curAndLenPrice < optimum.Price) {
-          optimum.Price = curAndLenPrice
-          optimum.PosPrev = cur
-          optimum.BackPrev = curBack + 4
-          optimum.Prev1IsChar = 0
-        }
-        if (lenTest == this$static._matchDistances[offs]) {
-          if (lenTest < numAvailableBytesFull) {
-            t = Math.min(
-              numAvailableBytesFull - 1 - lenTest,
-              this$static._numFastBytes,
-            )
-            lenTest2 = $GetMatchLen(
-              this$static._matchFinder,
-              lenTest,
-              curBack,
-              t,
-            )
-            if (lenTest2 >= 2) {
-              state2 = state < 7 ? 7 : 10
-              posStateNext = (position + lenTest) & this$static._posStateMask
-              curAndLenCharPrice =
-                curAndLenPrice +
-                ProbPrices[
-                  this$static._isMatch[(state2 << 4) + posStateNext] >>> 2
-                ] +
-                $GetPrice_0(
-                  $GetSubCoder(
-                    this$static._literalEncoder,
-                    position + lenTest,
-                    $GetIndexByte(this$static._matchFinder, lenTest - 1 - 1),
-                  ),
-                  1,
-                  $GetIndexByte(
-                    this$static._matchFinder,
-                    lenTest - (curBack + 1) - 1,
-                  ),
-                  $GetIndexByte(this$static._matchFinder, lenTest - 1),
-                )
-              state2 = StateUpdateChar(state2)
-              posStateNext =
-                (position + lenTest + 1) & this$static._posStateMask
-              nextMatchPrice =
-                curAndLenCharPrice +
-                ProbPrices[
-                  (2048 -
-                    this$static._isMatch[(state2 << 4) + posStateNext]) >>>
-                    2
-                ]
-              nextRepMatchPrice =
-                nextMatchPrice +
-                ProbPrices[(2048 - this$static._isRep[state2]) >>> 2]
-              offset = lenTest + 1 + lenTest2
-              while (lenEnd < cur + offset) {
-                this$static._optimum[(lenEnd += 1)].Price = 268435455
-              }
-              curAndLenPrice =
-                nextRepMatchPrice +
-                ((price_3 = $GetPrice(
-                  this$static._repMatchLenEncoder,
-                  lenTest2 - 2,
-                  posStateNext,
-                )),
-                price_3 +
-                  $GetPureRepPrice(this$static, 0, state2, posStateNext))
-              optimum = this$static._optimum[cur + offset]
-              if (curAndLenPrice < optimum.Price) {
-                optimum.Price = curAndLenPrice
-                optimum.PosPrev = cur + lenTest + 1
-                optimum.BackPrev = 0
-                optimum.Prev1IsChar = 1
-                optimum.Prev2 = 1
-                optimum.PosPrev2 = cur
-                optimum.BackPrev2 = curBack + 4
-              }
-            }
-          }
-          offs += 2
-          if (offs == numDistancePairs) break
-        }
-      }
-    }
-  }
-}
-
-function $GetPosLenPrice(this$static, pos, len, posState) {
-  var price,
-    lenToPosState = GetLenToPosState(len)
-  if (pos < 128) {
-    price = this$static._distancesPrices[lenToPosState * 128 + pos]
-  } else {
-    price =
-      this$static._posSlotPrices[(lenToPosState << 6) + GetPosSlot2(pos)] +
-      this$static._alignPrices[pos & 15]
-  }
-  return price + $GetPrice(this$static._lenEncoder, len - 2, posState)
-}
-
-function $GetPureRepPrice(this$static, repIndex, state, posState) {
-  var price
-  if (!repIndex) {
-    price = ProbPrices[this$static._isRepG0[state] >>> 2]
-    price +=
-      ProbPrices[
-        (2048 - this$static._isRep0Long[(state << 4) + posState]) >>> 2
-      ]
-  } else {
-    price = ProbPrices[(2048 - this$static._isRepG0[state]) >>> 2]
-    if (repIndex == 1) {
-      price += ProbPrices[this$static._isRepG1[state] >>> 2]
-    } else {
-      price += ProbPrices[(2048 - this$static._isRepG1[state]) >>> 2]
-      price += GetPrice(this$static._isRepG2[state], repIndex - 2)
-    }
-  }
-  return price
-}
-
-function $GetRepLen1Price(this$static, state, posState) {
-  return (
-    ProbPrices[this$static._isRepG0[state] >>> 2] +
-    ProbPrices[this$static._isRep0Long[(state << 4) + posState] >>> 2]
-  )
-}
-
-function $Init_4(this$static) {
-  $BaseInit(this$static)
-  $Init_9(this$static._rangeEncoder)
-  InitBitModels(this$static._isMatch)
-  InitBitModels(this$static._isRep0Long)
-  InitBitModels(this$static._isRep)
-  InitBitModels(this$static._isRepG0)
-  InitBitModels(this$static._isRepG1)
-  InitBitModels(this$static._isRepG2)
-  InitBitModels(this$static._posEncoders)
-  $Init_3(this$static._literalEncoder)
-  for (var i = 0; i < 4; ++i) {
-    InitBitModels(this$static._posSlotEncoder[i].Models)
-  }
-  $Init_2(this$static._lenEncoder, 1 << this$static._posStateBits)
-  $Init_2(this$static._repMatchLenEncoder, 1 << this$static._posStateBits)
-  InitBitModels(this$static._posAlignEncoder.Models)
-  this$static._longestMatchWasFound = 0
-  this$static._optimumEndIndex = 0
-  this$static._optimumCurrentIndex = 0
-  this$static._additionalOffset = 0
-}
-
-function $MovePos(this$static, num) {
-  if (num > 0) {
-    $Skip(this$static._matchFinder, num)
-    this$static._additionalOffset += num
-  }
-}
-
-function $ReadMatchDistances(this$static) {
-  var lenRes = 0
-  this$static._numDistancePairs = $GetMatches(
-    this$static._matchFinder,
-    this$static._matchDistances,
-  )
-  if (this$static._numDistancePairs > 0) {
-    lenRes = this$static._matchDistances[this$static._numDistancePairs - 2]
-    if (lenRes == this$static._numFastBytes)
-      lenRes += $GetMatchLen(
-        this$static._matchFinder,
-        lenRes - 1,
-        this$static._matchDistances[this$static._numDistancePairs - 1],
-        273 - lenRes,
-      )
-  }
-  this$static._additionalOffset += 1
-  return lenRes
-}
-
-function $ReleaseMFStream(this$static) {
-  if (this$static._matchFinder && this$static._needReleaseMFStream) {
-    this$static._matchFinder._stream = null
-    this$static._needReleaseMFStream = 0
-  }
-}
-
-function $ReleaseStreams(this$static) {
-  $ReleaseMFStream(this$static)
-  this$static._rangeEncoder.Stream = null
-}
-
-function $SetDictionarySize_0(this$static, dictionarySize) {
-  this$static._dictionarySize = dictionarySize
-  for (var dicLogSize = 0; dictionarySize > 1 << dicLogSize; ++dicLogSize) {
-    //
-  }
-  this$static._distTableSize = dicLogSize * 2
-}
-
-function $SetMatchFinder(this$static, matchFinderIndex) {
-  var matchFinderIndexPrev = this$static._matchFinderType
-  this$static._matchFinderType = matchFinderIndex
-  if (
-    this$static._matchFinder &&
-    matchFinderIndexPrev != this$static._matchFinderType
-  ) {
-    this$static._dictionarySizePrev = -1
-    this$static._matchFinder = null
-  }
-}
-
-function $WriteCoderProperties(this$static, outStream) {
-  this$static.properties[0] =
-    (((this$static._posStateBits * 5 + this$static._numLiteralPosStateBits) *
-      9 +
-      this$static._numLiteralContextBits) <<
-      24) >>
-    24
-  for (var i = 0; i < 4; ++i) {
-    this$static.properties[1 + i] =
-      ((this$static._dictionarySize >> (8 * i)) << 24) >> 24
-  }
-  $write_0(outStream, this$static.properties, 0, 5)
-}
-
-function $WriteEndMarker(this$static, posState) {
-  //if (!this$static._writeEndMark) {
-  //    return;
-  //}
-  $Encode_3(
-    this$static._rangeEncoder,
-    this$static._isMatch,
-    (this$static._state << 4) + posState,
-    1,
-  )
-  $Encode_3(
-    this$static._rangeEncoder,
-    this$static._isRep,
-    this$static._state,
-    0,
-  )
-  this$static._state = this$static._state < 7 ? 7 : 10
-  $Encode_0(this$static._lenEncoder, this$static._rangeEncoder, 0, posState)
-  var lenToPosState = GetLenToPosState(2)
-  $Encode_2(
-    this$static._posSlotEncoder[lenToPosState],
-    this$static._rangeEncoder,
-    63,
-  )
-  $EncodeDirectBits(this$static._rangeEncoder, 67108863, 26)
-  $ReverseEncode(this$static._posAlignEncoder, this$static._rangeEncoder, 15)
-}
-
-function GetPosSlot(pos) {
-  if (pos < 2048) {
-    return g_FastPos[pos]
-  }
-  if (pos < 2097152) {
-    return g_FastPos[pos >> 10] + 20
-  }
-  return g_FastPos[pos >> 20] + 40
-}
-
-function GetPosSlot2(pos) {
-  if (pos < 131072) {
-    return g_FastPos[pos >> 6] + 12
-  }
-  if (pos < 134217728) {
-    return g_FastPos[pos >> 16] + 32
-  }
-  return g_FastPos[pos >> 26] + 52
-}
-
-function $Encode(this$static, rangeEncoder, symbol, posState) {
-  if (symbol < 8) {
-    $Encode_3(rangeEncoder, this$static._choice, 0, 0)
-    $Encode_2(this$static._lowCoder[posState], rangeEncoder, symbol)
-  } else {
-    symbol -= 8
-    $Encode_3(rangeEncoder, this$static._choice, 0, 1)
-    if (symbol < 8) {
-      $Encode_3(rangeEncoder, this$static._choice, 1, 0)
-      $Encode_2(this$static._midCoder[posState], rangeEncoder, symbol)
-    } else {
-      $Encode_3(rangeEncoder, this$static._choice, 1, 1)
-      $Encode_2(this$static._highCoder, rangeEncoder, symbol - 8)
-    }
-  }
-}
-
-function $Encoder$LenEncoder(this$static) {
-  this$static._choice = initDim(2)
-  this$static._lowCoder = initDim(16)
-  this$static._midCoder = initDim(16)
-  this$static._highCoder = $BitTreeEncoder({}, 8)
-  for (var posState = 0; posState < 16; ++posState) {
-    this$static._lowCoder[posState] = $BitTreeEncoder({}, 3)
-    this$static._midCoder[posState] = $BitTreeEncoder({}, 3)
-  }
-  return this$static
-}
-
-function $Init_2(this$static, numPosStates) {
-  InitBitModels(this$static._choice)
-  for (var posState = 0; posState < numPosStates; ++posState) {
-    InitBitModels(this$static._lowCoder[posState].Models)
-    InitBitModels(this$static._midCoder[posState].Models)
-  }
-  InitBitModels(this$static._highCoder.Models)
-}
-
-function $SetPrices(this$static, posState, numSymbols, prices, st) {
-  var a0, a1, b0, b1, i
-  a0 = ProbPrices[this$static._choice[0] >>> 2]
-  a1 = ProbPrices[(2048 - this$static._choice[0]) >>> 2]
-  b0 = a1 + ProbPrices[this$static._choice[1] >>> 2]
-  b1 = a1 + ProbPrices[(2048 - this$static._choice[1]) >>> 2]
-  i = 0
-  for (i = 0; i < 8; ++i) {
-    if (i >= numSymbols) return
-    prices[st + i] = a0 + $GetPrice_1(this$static._lowCoder[posState], i)
-  }
-  for (; i < 16; ++i) {
-    if (i >= numSymbols) return
-    prices[st + i] = b0 + $GetPrice_1(this$static._midCoder[posState], i - 8)
-  }
-  for (; i < numSymbols; ++i) {
-    prices[st + i] = b1 + $GetPrice_1(this$static._highCoder, i - 8 - 8)
-  }
-}
-
-function $Encode_0(this$static, rangeEncoder, symbol, posState) {
-  $Encode(this$static, rangeEncoder, symbol, posState)
-  if ((this$static._counters[posState] -= 1) == 0) {
-    $SetPrices(
-      this$static,
-      posState,
-      this$static._tableSize,
-      this$static._prices,
-      posState * 272,
-    )
-    this$static._counters[posState] = this$static._tableSize
-  }
-}
-
-function $Encoder$LenPriceTableEncoder(this$static) {
-  $Encoder$LenEncoder(this$static)
-  this$static._prices = []
-  this$static._counters = []
-  return this$static
-}
-
-function $GetPrice(this$static, symbol, posState) {
-  return this$static._prices[posState * 272 + symbol]
-}
-
-function $UpdateTables(this$static, numPosStates) {
-  for (var posState = 0; posState < numPosStates; ++posState) {
-    $SetPrices(
-      this$static,
-      posState,
-      this$static._tableSize,
-      this$static._prices,
-      posState * 272,
-    )
-    this$static._counters[posState] = this$static._tableSize
-  }
-}
-
-function $Create_1(this$static, numPosBits, numPrevBits) {
-  var i, numStates
-  if (
-    this$static.m_Coders != null &&
-    this$static.m_NumPrevBits == numPrevBits &&
-    this$static.m_NumPosBits == numPosBits
-  ) {
-    return
-  }
-  this$static.m_NumPosBits = numPosBits
-  this$static.m_PosMask = (1 << numPosBits) - 1
-  this$static.m_NumPrevBits = numPrevBits
-  numStates = 1 << (this$static.m_NumPrevBits + this$static.m_NumPosBits)
-  this$static.m_Coders = initDim(numStates)
-  for (i = 0; i < numStates; ++i) {
-    this$static.m_Coders[i] = $Encoder$LiteralEncoder$Encoder2({})
-  }
-}
-
-function $GetSubCoder(this$static, pos, prevByte) {
-  return this$static.m_Coders[
-    ((pos & this$static.m_PosMask) << this$static.m_NumPrevBits) +
-      ((prevByte & 255) >>> (8 - this$static.m_NumPrevBits))
-  ]
-}
-
-function $Init_3(this$static) {
-  var i,
-    numStates = 1 << (this$static.m_NumPrevBits + this$static.m_NumPosBits)
-  for (i = 0; i < numStates; ++i) {
-    InitBitModels(this$static.m_Coders[i].m_Encoders)
-  }
-}
-
-function $Encode_1(this$static, rangeEncoder, symbol) {
-  var bit,
-    i,
-    context = 1
-  for (i = 7; i >= 0; --i) {
-    bit = (symbol >> i) & 1
-    $Encode_3(rangeEncoder, this$static.m_Encoders, context, bit)
-    context = (context << 1) | bit
-  }
-}
-
-function $EncodeMatched(this$static, rangeEncoder, matchByte, symbol) {
-  var bit,
-    i,
-    matchBit,
-    state,
-    same = true,
-    context = 1
-  for (i = 7; i >= 0; --i) {
-    bit = (symbol >> i) & 1
-    state = context
-    if (same) {
-      matchBit = (matchByte >> i) & 1
-      state += (1 + matchBit) << 8
-      same = matchBit == bit
-    }
-    $Encode_3(rangeEncoder, this$static.m_Encoders, state, bit)
-    context = (context << 1) | bit
-  }
-}
-
-function $Encoder$LiteralEncoder$Encoder2(this$static) {
-  this$static.m_Encoders = initDim(768)
-  return this$static
-}
-
-function $GetPrice_0(this$static, matchMode, matchByte, symbol) {
-  var bit,
-    context = 1,
-    i = 7,
-    matchBit,
-    price = 0
-  if (matchMode) {
-    for (; i >= 0; --i) {
-      matchBit = (matchByte >> i) & 1
-      bit = (symbol >> i) & 1
-      price += GetPrice(
-        this$static.m_Encoders[((1 + matchBit) << 8) + context],
-        bit,
-      )
-      context = (context << 1) | bit
-      if (matchBit != bit) {
-        --i
-        break
-      }
-    }
-  }
-  for (; i >= 0; --i) {
-    bit = (symbol >> i) & 1
-    price += GetPrice(this$static.m_Encoders[context], bit)
-    context = (context << 1) | bit
-  }
-  return price
-}
-
-function $MakeAsChar(this$static) {
-  this$static.BackPrev = -1
-  this$static.Prev1IsChar = 0
-}
-
-function $MakeAsShortRep(this$static) {
-  this$static.BackPrev = 0
-  this$static.Prev1IsChar = 0
-}
-/** ce */
 /** ds */
 /**
  * Decoder for bit tree structures
@@ -3124,179 +919,9 @@ function ReverseDecode(
   )
 }
 /** de */
-/** cs */
-/**
- * Encoder for bit tree structures
- */
-class BitTreeEncoder {
-  NumBitLevels: number
-  Models: number[]
 
-  constructor(numBitLevels: number) {
-    this.NumBitLevels = numBitLevels
-    this.Models = initDim(1 << numBitLevels)
-  }
-
-  encode(rangeEncoder: any, symbol: number): void {
-    let m = 1
-    for (let bitIndex = this.NumBitLevels; bitIndex != 0; ) {
-      bitIndex -= 1
-      const bit = (symbol >>> bitIndex) & 1
-      $Encode_3(rangeEncoder, this.Models, m, bit)
-      m = (m << 1) | bit
-    }
-  }
-
-  getPrice(symbol: number): number {
-    let m = 1
-    let price = 0
-    for (let bitIndex = this.NumBitLevels; bitIndex != 0; ) {
-      bitIndex -= 1
-      const bit = (symbol >>> bitIndex) & 1
-      price += GetPrice(this.Models[m], bit)
-      m = (m << 1) + bit
-    }
-    return price
-  }
-
-  reverseEncode(rangeEncoder: any, symbol: number): void {
-    let m = 1
-    for (let i = 0; i < this.NumBitLevels; ++i) {
-      const bit = symbol & 1
-      $Encode_3(rangeEncoder, this.Models, m, bit)
-      m = (m << 1) | bit
-      symbol >>= 1
-    }
-  }
-
-  reverseGetPrice(symbol: number): number {
-    let m = 1
-    let price = 0
-    for (let i = this.NumBitLevels; i != 0; i -= 1) {
-      const bit = symbol & 1
-      symbol >>>= 1
-      price += GetPrice(this.Models[m], bit)
-      m = (m << 1) | bit
-    }
-    return price
-  }
-
-  static reverseEncode(
-    Models: number[],
-    startIndex: number,
-    rangeEncoder: any,
-    NumBitLevels: number,
-    symbol: number,
-  ): void {
-    let m = 1
-    for (let i = 0; i < NumBitLevels; ++i) {
-      const bit = symbol & 1
-      $Encode_3(rangeEncoder, Models, startIndex + m, bit)
-      m = (m << 1) | bit
-      symbol >>= 1
-    }
-  }
-
-  static reverseGetPrice(
-    Models: number[],
-    startIndex: number,
-    NumBitLevels: number,
-    symbol: number,
-  ): number {
-    let m = 1
-    let price = 0
-    for (let i = NumBitLevels; i != 0; i -= 1) {
-      const bit = symbol & 1
-      symbol >>>= 1
-      price +=
-        ProbPrices[(((Models[startIndex + m] - bit) ^ -bit) & 2047) >>> 2]
-      m = (m << 1) | bit
-    }
-    return price
-  }
-}
-
-// Legacy function wrappers for compatibility during refactoring
-function $BitTreeEncoder(this$static: any, numBitLevels: number): any {
-  this$static.NumBitLevels = numBitLevels
-  this$static.Models = initDim(1 << numBitLevels)
-  return this$static
-}
-function $Encode_2(this$static: any, rangeEncoder: any, symbol: number): void {
-  let m = 1
-  for (let bitIndex = this$static.NumBitLevels; bitIndex != 0; ) {
-    bitIndex -= 1
-    const bit = (symbol >>> bitIndex) & 1
-    $Encode_3(rangeEncoder, this$static.Models, m, bit)
-    m = (m << 1) | bit
-  }
-}
-function $GetPrice_1(this$static: any, symbol: number): number {
-  let m = 1
-  let price = 0
-  for (let bitIndex = this$static.NumBitLevels; bitIndex != 0; ) {
-    bitIndex -= 1
-    const bit = (symbol >>> bitIndex) & 1
-    price += GetPrice(this$static.Models[m], bit)
-    m = (m << 1) + bit
-  }
-  return price
-}
-function $ReverseEncode(
-  this$static: any,
-  rangeEncoder: any,
-  symbol: number,
-): void {
-  let m = 1
-  for (let i = 0; i < this$static.NumBitLevels; ++i) {
-    const bit = symbol & 1
-    $Encode_3(rangeEncoder, this$static.Models, m, bit)
-    m = (m << 1) | bit
-    symbol >>= 1
-  }
-}
-function $ReverseGetPrice(this$static: any, symbol: number): number {
-  let m = 1
-  let price = 0
-  for (let i = this$static.NumBitLevels; i != 0; i -= 1) {
-    const bit = symbol & 1
-    symbol >>>= 1
-    price += GetPrice(this$static.Models[m], bit)
-    m = (m << 1) | bit
-  }
-  return price
-}
-function ReverseEncode(
-  Models: number[],
-  startIndex: number,
-  rangeEncoder: any,
-  NumBitLevels: number,
-  symbol: number,
-): void {
-  BitTreeEncoder.reverseEncode(
-    Models,
-    startIndex,
-    rangeEncoder,
-    NumBitLevels,
-    symbol,
-  )
-}
-function ReverseGetPrice(
-  Models: number[],
-  startIndex: number,
-  NumBitLevels: number,
-  symbol: number,
-): number {
-  return BitTreeEncoder.reverseGetPrice(
-    Models,
-    startIndex,
-    NumBitLevels,
-    symbol,
-  )
-}
-/** ce */
 /** ds */
-function $DecodeBit(this$static, probs, index) {
+function $DecodeBit(this$static: any, probs: number[], index: number) {
   var newBound,
     prob = probs[index]
   newBound = (this$static.Range >>> 11) * prob
@@ -3320,7 +945,7 @@ function $DecodeBit(this$static, probs, index) {
   }
 }
 
-function $DecodeDirectBits(this$static, numTotalBits) {
+function $DecodeDirectBits(this$static: any, numTotalBits: number) {
   var i,
     t,
     result = 0
@@ -3337,7 +962,7 @@ function $DecodeDirectBits(this$static, numTotalBits) {
   return result
 }
 
-function $Init_8(this$static) {
+function $Init_8(this$static: { Code: number; Range: number; Stream: any }) {
   this$static.Code = 0
   this$static.Range = -1
   for (var i = 0; i < 5; ++i) {
@@ -3345,97 +970,7 @@ function $Init_8(this$static) {
   }
 }
 /** de */
-/** cs */
-/**
- * Probability price lookup table for range encoding
- */
-class ProbPricesClass {
-  static readonly table: number[] = (() => {
-    const table: number[] = []
-    for (let i = 8; i >= 0; --i) {
-      let start = 1
-      start <<= 9 - i - 1
-      let end = 1
-      end <<= 9 - i
-      for (let j = start; j < end; ++j) {
-        table[j] = (i << 6) + (((end - j) << 6) >>> (9 - i - 1))
-      }
-    }
-    return table
-  })()
-}
 
-const ProbPrices = ProbPricesClass.table
-
-function $Encode_3(this$static, probs, index, symbol) {
-  var newBound,
-    prob = probs[index]
-  newBound = (this$static.Range >>> 11) * prob
-  if (!symbol) {
-    this$static.Range = newBound
-    probs[index] = ((prob + ((2048 - prob) >>> 5)) << 16) >> 16
-  } else {
-    this$static.Low = add(
-      this$static.Low,
-      and(fromInt(newBound), [4294967295, 0]),
-    )
-    this$static.Range -= newBound
-    probs[index] = ((prob - (prob >>> 5)) << 16) >> 16
-  }
-  if (!(this$static.Range & -16777216)) {
-    this$static.Range <<= 8
-    $ShiftLow(this$static)
-  }
-}
-
-function $EncodeDirectBits(this$static, v, numTotalBits) {
-  for (var i = numTotalBits - 1; i >= 0; i -= 1) {
-    this$static.Range >>>= 1
-    if (((v >>> i) & 1) == 1) {
-      this$static.Low = add(this$static.Low, fromInt(this$static.Range))
-    }
-    if (!(this$static.Range & -16777216)) {
-      this$static.Range <<= 8
-      $ShiftLow(this$static)
-    }
-  }
-}
-
-function $GetProcessedSizeAdd(this$static) {
-  return add(
-    add(fromInt(this$static._cacheSize), this$static._position),
-    [4, 0],
-  )
-}
-
-function $Init_9(this$static) {
-  this$static._position = P0_longLit
-  this$static.Low = P0_longLit
-  this$static.Range = -1
-  this$static._cacheSize = 1
-  this$static._cache = 0
-}
-
-function $ShiftLow(this$static) {
-  var temp,
-    LowHi = lowBits_0(shru(this$static.Low, 32))
-  if (LowHi != 0 || compare(this$static.Low, [4278190080, 0]) < 0) {
-    this$static._position = add(
-      this$static._position,
-      fromInt(this$static._cacheSize),
-    )
-    temp = this$static._cache
-    do {
-      $write(this$static.Stream, temp + LowHi)
-      temp = 255
-    } while ((this$static._cacheSize -= 1) != 0)
-    this$static._cache = lowBits_0(this$static.Low) >>> 24
-  }
-  this$static._cacheSize += 1
-  this$static.Low = shl(and(this$static.Low, [16777215, 0]), 8)
-}
-
-/** ce */
 /** ds */
 /**
  * Decode UTF-8 byte array to string, or return original if binary data
@@ -3501,161 +1036,9 @@ function decode(utf: Uint8Array): string | Uint8Array {
   return buf.join('')
 }
 /** de */
-/** cs */
-function encode(s: any): any {
-  var ch,
-    chars: any[] = [],
-    data: any[] | undefined,
-    elen = 0,
-    i,
-    l = s.length
-  /// Be able to handle binary arrays and buffers.
-  if (typeof s == 'object') {
-    if (s instanceof ArrayBuffer) {
-      return new Uint8Array(s)
-    }
-    if (ArrayBuffer.isView(s)) {
-      return new Uint8Array(s.buffer, s.byteOffset, s.byteLength)
-    }
-    return s
-  } else {
-    $getChars(s, 0, l, chars, 0)
-  }
-  /// Add extra spaces in the array to break up the unicode symbols.
-  for (i = 0; i < l; ++i) {
-    ch = chars[i]
-    if (ch >= 1 && ch <= 127) {
-      ++elen
-    } else if (!ch || (ch >= 128 && ch <= 2047)) {
-      elen += 2
-    } else {
-      elen += 3
-    }
-  }
-  data = [] as any[]
-  elen = 0
-  for (i = 0; i < l; ++i) {
-    ch = chars[i]
-    if (ch >= 1 && ch <= 127) {
-      data[elen++] = (ch << 24) >> 24
-    } else if (!ch || (ch >= 128 && ch <= 2047)) {
-      data[elen++] = ((192 | ((ch >> 6) & 31)) << 24) >> 24
-      data[elen++] = ((128 | (ch & 63)) << 24) >> 24
-    } else {
-      data[elen++] = ((224 | ((ch >> 12) & 15)) << 24) >> 24
-      data[elen++] = ((128 | ((ch >> 6) & 63)) << 24) >> 24
-      data[elen++] = ((128 | (ch & 63)) << 24) >> 24
-    }
-  }
-  return data
-}
-/** ce */
 
-/** cs */
-export function compress(
-  str: string | Uint8Array | ArrayBuffer,
-  mode: CompressMode,
-  on_finish?: OnFinishCallback | number,
-  on_progress?: OnProgressCallback,
-): Uint8Array | void {
-  const this$static: any = {}
-  let percent: number
-  let cbn: number | undefined /// A callback number should be supplied instead of on_finish() if we are using Web Workers.
-  const sync =
-    typeof on_finish == 'undefined' && typeof on_progress == 'undefined'
 
-  let on_finish_fn: OnFinishCallback | undefined
-  let on_progress_fn: OnProgressCallback | undefined
 
-  if (typeof on_finish != 'function') {
-    cbn = on_finish
-    on_finish_fn = undefined
-    on_progress_fn = undefined
-  } else {
-    on_finish_fn = on_finish
-    on_progress_fn = on_progress
-  }
-
-  on_progress_fn =
-    on_progress_fn ||
-    function (percent: number) {
-      if (typeof cbn == 'undefined') return
-
-      return update_progress(percent, cbn)
-    }
-
-  on_finish_fn =
-    on_finish_fn ||
-    function (res: any, err: any) {
-      if (typeof cbn == 'undefined') return
-      // Only call postMessage if we're in a Worker context
-      if (
-        typeof self !== 'undefined' &&
-        typeof self.postMessage === 'function'
-      ) {
-        return self.postMessage({
-          action: action_compress,
-          cbn: cbn,
-          result: res,
-          error: err,
-        })
-      }
-    }
-
-  if (sync) {
-    this$static.c = $LZMAByteArrayCompressor(
-      {},
-      encode(str),
-      get_mode_obj(mode),
-    )
-    while ($processChunkEncode(this$static.c.chunker));
-    return $toByteArray(this$static.c.output)
-  }
-
-  try {
-    this$static.c = $LZMAByteArrayCompressor(
-      {},
-      encode(str),
-      get_mode_obj(mode),
-    )
-
-    on_progress_fn!(0)
-  } catch (err) {
-    return on_finish_fn!(null, err as Error)
-  }
-
-  function do_action() {
-    try {
-      const start = new Date().getTime()
-
-      while ($processChunkEncode(this$static.c.chunker)) {
-        percent =
-          toDouble(this$static.c.chunker.inBytesProcessed) /
-          toDouble(this$static.c.length_0)
-        /// If about 200 miliseconds have passed, update the progress.
-        if (new Date().getTime() - start > 200) {
-          on_progress_fn!(percent)
-
-          wait(do_action, 0)
-          return 0
-        }
-      }
-
-      on_progress_fn!(1)
-
-      const res = $toByteArray(this$static.c.output)
-
-      /// delay so we don't catch errors from the on_finish handler
-      wait(on_finish_fn!.bind(null, res), 0)
-    } catch (err) {
-      on_finish_fn!(null, err as Error)
-    }
-  }
-
-  ///NOTE: We need to wait to make sure it is always async.
-  wait(do_action, 0)
-}
-/** ce */
 /** ds */
 export function decompress(
   byte_arr: Uint8Array | ArrayBuffer,
@@ -3769,29 +1152,3 @@ export function decompress(
   wait(do_action, 0)
 }
 /** de */
-/** cs */
-var get_mode_obj = (function () {
-  /// s is dictionarySize
-  /// f is fb
-  /// m is matchFinder
-  ///NOTE: Because some values are always the same, they have been removed.
-  /// lc is always 3
-  /// lp is always 0
-  /// pb is always 2
-  var modes = [
-    { s: 16, f: 64, m: 0 },
-    { s: 20, f: 64, m: 0 },
-    { s: 19, f: 64, m: 1 },
-    { s: 20, f: 64, m: 1 },
-    { s: 21, f: 128, m: 1 },
-    { s: 22, f: 128, m: 1 },
-    { s: 23, f: 128, m: 1 },
-    { s: 24, f: 255, m: 1 },
-    { s: 25, f: 255, m: 1 },
-  ]
-
-  return function (mode) {
-    return modes[mode - 1] || modes[6]
-  }
-})()
-/** ce */
