@@ -1,6 +1,6 @@
 import { CompressionType } from "../Enums/CompressionType.js";
 import { decompressBlock as decompressLz4 } from "./Lz4/lz4.js";
-import { decompressSync } from "./Lzma/sync.js"
+import { decompress as decompressSync } from "lzma1";
 import { logger } from "../global.js";
 
 export function Decompress(input: Uint8Array, output: Uint8Array, type: CompressionType, uncompressedSize: number): number {

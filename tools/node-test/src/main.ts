@@ -23,6 +23,9 @@ async function main() {
     const buffer = await resp.arrayBuffer();
 
     assetsManager = new AssetsManagerNode();
+
+    const startTime = performance.now();
+
     await assetsManager.LoadFile(buffer, ASSET_NAME);
 
     for (const obj of assetsManager.unityObjs.values()) {
@@ -37,6 +40,11 @@ async function main() {
     }
 
     assetsManager.Dispose();
+
+    const endTime = performance.now();
+    const elapsedTime = (endTime - startTime) / 1000;
+
+    logger.info(`Loading completed in ${elapsedTime.toFixed(2)} seconds!`);
 }
 
 function saveImg(name: string, data: string) {
