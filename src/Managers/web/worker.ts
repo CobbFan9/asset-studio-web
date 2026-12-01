@@ -1,6 +1,10 @@
 import { AssetsManager } from "../AssetsManager.js";
 import { logger } from "../../global.js";
 
+import { SetImageEncoder } from "../../Exporters/Texture2D";
+import { rgbaToDataURLWeb } from "../../Exporters/exportWeb";
+SetImageEncoder(rgbaToDataURLWeb);
+
 const manager = new AssetsManager();
 
 self.onmessage = async (event) => {

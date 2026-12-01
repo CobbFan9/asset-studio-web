@@ -1,6 +1,10 @@
 import { parentPort } from "node:worker_threads";
 import { AssetsManager } from "../AssetsManager.js";
 
+import { SetImageEncoder } from "../../Exporters/Texture2D.js";
+import { rgbaToDataURLNode } from "../../Exporters/exportNode";
+SetImageEncoder(rgbaToDataURLNode);
+
 if (!parentPort) {
     throw new Error("This module must run inside a worker thread");
 }

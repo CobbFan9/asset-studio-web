@@ -22,8 +22,25 @@ export interface ExportTexture2DProps {
     m_StreamData: StreamingInfo;
 }
 
+type ImageEncoder = (
+    data: Uint8Array,
+    width: number,
+    height: number
+) => Promise<string>;
+
+let imageEncoder: ImageEncoder | undefined = undefined;
+
+export function SetImageEncoder(encoder: ImageEncoder) {
+    logger.info("Set image encoder")
+    imageEncoder = encoder;
+}
+
 export async function ExportTexture2D(m_Texture2D: ExportTexture2DProps): Promise<string | null> {
     logger.debug(`Starting export of ${m_Texture2D.m_Name}`);
+
+    if (imageEncoder === undefined) {
+        throw new Error("You must set ImageEncoder")
+    }
 
     if (m_Texture2D.image_data.size === 0 || m_Texture2D.m_Width <= 0 || m_Texture2D.m_Height <= 0) {
         logger.error("Tried to decode an image with no image_data, or with no size...");
@@ -80,66 +97,9 @@ export async function ExportTexture2D(m_Texture2D: ExportTexture2DProps): Promis
         );
     }
 
-    const pngData = await rgbaToDataURL(
-        flipped,
-        m_Texture2D.m_Width,
-        m_Texture2D.m_Height,
-    );
+    const imgData = await imageEncoder(flipped, width, height);
 
-    return pngData;
-}
-
-async function rgbaToDataURL(data: Uint8Array, width: number, height: number): Promise<string> {
-    if (typeof OffscreenCanvas !== "undefined" && typeof ImageData !== "undefined") {
-        return await rgbaToDataURLWeb(data, width, height);
-    } else if (typeof process !== "undefined" && process.versions?.node) {
-        return await rgbaToDataURLNode(data, width, height);
-    } else {
-        throw new Error("Not running in supported environment");
-    }
-}
-
-async function rgbaToDataURLWeb(data: Uint8Array, width: number, height: number): Promise<string> {
-    const canvas = new OffscreenCanvas(width, height);
-    const ctx = canvas.getContext("2d")!;
-
-    const imageData = new ImageData(
-        new Uint8ClampedArray(data.buffer, data.byteOffset, data.byteLength) as ImageDataArray,
-        width,
-        height
-    );
-
-    ctx.putImageData(imageData, 0, 0);
-
-    const blob = await canvas.convertToBlob({ type: "image/png" });
-
-    const buffer = await blob.arrayBuffer();
-    const bytes = new Uint8Array(buffer);
-
-    let binary = "";
-    for (let i = 0; i < bytes.length; i++) {
-        binary += String.fromCharCode(bytes[i]);
-    }
-
-    const base64 = btoa(binary);
-
-    return `data:image/png;base64,${base64}`;
-}
-
-async function rgbaToDataURLNode(data: Uint8Array, width: number, height: number): Promise<string> {
-    const { default: sharp } = await import("sharp");
-
-    const png = await sharp(data, {
-        raw: {
-            width,
-            height,
-            channels: 4
-        }
-    })
-        .png()
-        .toBuffer();
-
-    return `data:image/png;base64,${png.toString("base64")}`;
+    return imgData;
 }
 
 function ExportDXT1(input: Uint8Array, outputRef: Uint8Array, width: number, height: number): boolean {
